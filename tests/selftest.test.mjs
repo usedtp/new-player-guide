@@ -37,12 +37,13 @@ test("the self-test covers every acceptance criterion of stories 1, 2 and 3 and 
   const t = fakeKit();
   await suite(t);
   for (const fn of t.restore.reverse()) await fn();
-  assert.deepEqual([...new Set(t.steps.map(s => s.feature))], ["about-me", "scene", "ideas", "story-card", "build-on"]);
+  assert.deepEqual([...new Set(t.steps.map(s => s.feature))], ["about-me", "scene", "ideas", "story-card", "build-on", "switch-off"]);
   assert.equal(t.steps.filter(s => s.feature === "about-me").length, 6);
   assert.equal(t.steps.filter(s => s.feature === "scene").length, 4);
   assert.equal(t.steps.filter(s => s.feature === "ideas").length, 10);
   assert.equal(t.steps.filter(s => s.feature === "story-card").length, 4);
   assert.equal(t.steps.filter(s => s.feature === "build-on").length, 5);
+  assert.equal(t.steps.filter(s => s.feature === "switch-off").length, 3);
   assert.deepEqual(t.steps.filter(s => s.feature === "story-card" && !s.pass).map(s => `${s.name}: ${s.error}`), [], "story card steps pass on the mock");
   assert.equal(game.messages.contents.filter(m => m.flags?.[MODULE]?.storyCard).length, 0, "the test card is deleted");
   assert.ok(t.steps.find(s => /socializing/.test(s.name)).pass, "the pure hint rule passes on the mock");
@@ -88,7 +89,8 @@ test("the ideas part passes end to end on the mock: panel per scene, the test ch
   const items = () => [...html.matchAll(/<li data-(idea|step)="(\w+)">(.*?)<\/li>/gs)].map(m => ({ dataset: { [m[1]]: m[2] }, textContent: plain(m[3]), kind: m[1] }));
   const panel = {
     get textContent() { return plain(html); },
-    querySelectorAll: sel => (sel.includes("li") ? items().filter(i => i.kind === (sel.includes("npg-how") ? "step" : "idea"))
+    querySelectorAll: sel => (sel.includes("li") ? items().filter(i => i.kind === (sel.includes("npg-how") || sel.includes("data-step") ? "step" : "idea"))
+        .filter(i => !/data-step="(\w+)"/.test(sel) || i.dataset.step === /data-step="(\w+)"/.exec(sel)[1])
       : sel === ".npg-build-on" ? [...html.matchAll(/class="npg-build-on"/g)] : []),
     querySelector: sel => (sel.includes("li") ? panel.querySelectorAll(sel)[0] : sel.includes("flight-plan") ? (/data-npg="flight-plan"/.test(html) ? {} : null) : null)
   };
@@ -121,6 +123,7 @@ test("the ideas part passes end to end on the mock: panel per scene, the test ch
   }
   const ideas = t.steps.filter(s => s.feature === "ideas");
   assert.deepEqual(t.steps.filter(s => s.feature === "build-on" && !s.pass).map(s => `${s.name}: ${s.error}`), [], "build-on passes with a panel and dnd5e's rolls");
+  assert.deepEqual(t.steps.filter(s => s.feature === "switch-off" && !/About me has the switch|Turn off button/.test(s.name) && !s.pass).map(s => s.error), [], "the open panel follows raised answers");
   assert.equal(ideas.length, 10);
   assert.deepEqual(ideas.filter(s => !s.pass).map(s => `${s.name}: ${s.error}`), []);
 });
@@ -166,4 +169,18 @@ test("the build-on part runs on the mock: the rules, the 3-in-a-row stop and the
   for (const name of failed) assert.match(name, /real dnd5e messages|in the panel/, `only the live-only steps may fail on the mock: ${name}`);
   assert.equal(game.messages.contents.filter(m => m.flags?.[MODULE]?.yesAndCard).length, 0, "the test card is deleted");
   assert.equal((await import("../scripts/build-on.mjs")).getBuildOn(), null, "nothing left to build on");
+});
+
+test("the switch-off part on the mock: the Turn off step needs the page, the rest of it runs and the GM's switch is put back", async () => {
+  const gm = game.users.get("gm1");
+  const t = fakeKit();
+  t.press = async sel => {
+    if (/data-npg="off"/.test(sel)) return (await import("../scripts/dock.mjs")).turnOff(game.user);
+    throw new Error(`no page to press ${sel}`);
+  };
+  await suite(t);
+  for (const fn of t.restore.reverse()) await fn();
+  const off = t.steps.find(s => s.feature === "switch-off" && /Turn off button/.test(s.name));
+  assert.equal(off.pass, true, off.error);
+  assert.equal(gm.getFlag(MODULE, "guideOff"), undefined, "the GM's own switch is put back");
 });

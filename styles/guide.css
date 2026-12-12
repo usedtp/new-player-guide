@@ -68,3 +68,6 @@
 .npg-ideas .npg-build-on { margin: 6px 0; padding: 6px 8px; border-left: 3px solid currentColor; background: rgba(255, 255, 255, 0.06); }
 .npg-ideas .npg-build-on p { margin: 0 0 4px; }
 .npg-yes-and-card h3 { margin: 0 0 4px; }
+
+/* Story 7: the Turn off button. */
+.npg-dock .npg-off { opacity: 0.75; font-size: 0.9em; }

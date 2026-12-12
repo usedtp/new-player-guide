@@ -216,6 +216,13 @@
         "noName": "No, but:",
         "no": "if your character disagrees, offer another way forward instead of just saying no."
       }
+    },
+    "off": {
+      "button": "Turn off",
+      "hint": "Turn the New Player Guide off. Turn it back on any time in About me.",
+      "done": "The New Player Guide is off. To turn it back on: Game Settings, Configure Settings, New Player Guide, About me.",
+      "legend": "Turn the guide off",
+      "box": "Turn the New Player Guide off. Nothing shows until you come back here and turn it on."
     }
   }
 }

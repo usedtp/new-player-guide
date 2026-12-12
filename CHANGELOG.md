@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+- New Turn off button on each player's guide buttons (story 7, "Fade and switch off"). It turns the New Player Guide off for that player only. While it is off nothing shows for them: no buttons, no ideas panel, no cards, no Build on it ideas, no questions on joining. They are told where to turn it back on.
+- About me has a new box, "Turn the New Player Guide off". Players turn the guide back on there (Game Settings, Configure Settings, New Player Guide, About me). The choice is saved on the player's own account, so it follows them to any computer.
+- When a player raises their answers in About me, the hints shrink at once, even with the ideas panel open: Foundry "lots" hides where to click, D&D "lots" gives the rule in one line, and the first-time arrow is not shown.
+- Live self-test: new "switch-off" part with 3 steps.
+
 ## 0.6.0
 - New "Build on it" idea (story 9, "Yes, and"). When another player's character does something out of combat (says something in character, makes an ability check or skill check, or uses an item or spell), the What could I do? panel shows one idea at the top for building on it: answer them in character for a chat line, the Help action (Advantage on their next try) for a check, or a detail that fits for an item or spell.
 - Every Build on it idea starts "Yes, and" and accepts what the other player did. None questions, corrects or undoes it.

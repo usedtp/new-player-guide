@@ -6,6 +6,7 @@ import { log } from "./diag.mjs";
 import { MODULE_ID } from "./id.mjs";
 import { getProfile } from "./profile.mjs";
 import { PLAY_LOOP } from "./rules-data.mjs";
+import { guideOn } from "./switch.mjs";
 
 export const STORY_FLAG = "storyCardSeen";
 const L = key => game.i18n.localize(`NPG.${key}`);
@@ -25,7 +26,7 @@ export function cardDue({ gm = false, shown = false, seen = false, dnd = null } 
 
 /** Whether this user gets the card now. */
 export function storyCardDue(user = game.user) {
-  if (!user) return false;
+  if (!user || !guideOn(user)) return false;
   return cardDue({ gm: user.isGM, shown: shownThisSession, seen: !!user.getFlag?.(MODULE_ID, STORY_FLAG), dnd: getProfile(user)?.dnd });
 }
 

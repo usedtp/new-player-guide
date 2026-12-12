@@ -18,6 +18,7 @@ One line each: what happens, what to do, date, how checked. Shared usedtp facts 
 - A self-test that posts a real card as the GM must not mark the GM's own session or note: `showStoryCard(user, { force: true })` posts without either, and the step deletes the message. (2026-12-12)
 - Bug (self-test, 0.5.0): the story card step looked for the card only inside the first element matching "#chat-log, .chat-log" and timed out in Mick's live run, though the card was posted and whispered correctly. Source: the page can hold more than one chat log, and Foundry draws a new message where the chat shows it. Fix: listen for renderChatMessageHTML for that message (or find it anywhere on the page). Node tests: a page whose first chat log is empty, and a card never drawn must fail; both fail on 0.5.0. `env.drawChat()` is the KIT-GAP that draws messages. (2026-12-12, failed live, inferred cause)
 - Tests that create combats run them through `env.onGM`: a player may not create a Combat in the kit, as in Foundry. Clearing other users' chat messages between tests also needs the GM. (2026-12-12, failed until fixed)
+- Bug caught before release (0.7.0 work): an updateUser hook that redrew the dock on any change to the player's own flags undid the first-time arrow, because showing the arrow writes a flag and the redraw then finds it already shown. Source: the hook followed every flag. Fix: follow only the answers and the switch. Caught by the existing scene test "the first time only". (2026-12-12, failed until fixed)
 
 ## Foundry and dnd5e
 - Answers live on the player's own User as a flag. Inferred, not yet checked live with a player account: Foundry v14 lets a non-GM update flags on their own User. The self-test runs as GM, so it cannot prove this; watch the logger for "update" errors from players. (2026-12-12)
@@ -33,7 +34,7 @@ One line each: what happens, what to do, date, how checked. Shared usedtp facts 
 - The self-test runs as GM, who owns every actor, so any running world combat made the GM's test dock Fighting. Self-test steps count only their own combat (countOnlyCombats in scene.mjs). (2026-12-12, live self-test 0.3.0 reported the scene steps not run)
 
 - The ideas panel listens for clicks once, on its own element (ApplicationV2 _onFirstRender), so idea buttons drawn on every render need no listener of their own. (2026-12-12)
-- dnd5e 6 may mark a roll message by its type ("skill", "attack", "usage") rather than flags.dnd5e.roll.type; table-check finds attack cards by `message.type`. actionKind reads both. The live build-on step lists each real message's type when it fails, so the first live run settles which. (2026-12-12, not yet checked live)
+- dnd5e 6 may mark a roll message by its type ("skill", "attack", "usage") rather than flags.dnd5e.roll.type; table-check finds attack cards by `message.type`. actionKind reads both. Confirmed: Mick's live run of 0.6.0 passed the build-on step with a real ability check, skill check and the 2024 Light spell. (2026-12-12, live run 29/29)
 
 ## Rules
 - DMG 2024 chapter 2 "Know Your Players" lists 8 kinds of play: acting, exploring, fighting, instigating, optimizing, problem-solving, socializing, storytelling. Socializing: "don't try to force these players to be more involved than they want to be". (2026-12-12, rulebooks/dmg-2024.txt read)
