@@ -4,6 +4,7 @@
 import { log } from "./diag.mjs";
 import { MODULE_ID } from "./id.mjs";
 import { askAboutMe } from "./about-me.mjs";
+import { guideOn, setGuide } from "./switch.mjs";
 import { openIdeas, refreshIdeas } from "./ideas.mjs";
 import { POINTER_FLAG, SCENE_ICONS, currentScene, handOffText, pickScene, pointerDue } from "./scene.mjs";
 
@@ -23,12 +24,15 @@ export function dockHTML({ scene = { type: null, goal: "", auto: false }, pointe
     <button type="button" class="npg-about" data-npg="about" title="${esc(L("dock.aboutHint"))}">
       <i class="fa-solid fa-user-pen"></i><span>${esc(L("dock.about"))}</span></button>
     <button type="button" class="npg-ideas-button" data-npg="ideas" title="${esc(L("dock.ideasHint"))}">
-      <i class="fa-solid fa-lightbulb"></i><span>${esc(L("dock.ideas"))}</span></button>`;
+      <i class="fa-solid fa-lightbulb"></i><span>${esc(L("dock.ideas"))}</span></button>
+    <button type="button" class="npg-off" data-npg="off" title="${esc(L("off.hint"))}">
+      <i class="fa-solid fa-power-off"></i><span>${esc(L("off.button"))}</span></button>`;
 }
 
-/** Who gets the dock: players, never a GM. `preview` shows it to anyone (the self-test runs as GM). */
+/** Who gets the dock: players with the guide on, never a GM. `preview` shows it to a GM (the self-test). */
 export function showsDock(user = game.user, { preview = false } = {}) {
-  return preview || (!!user && !user.isGM);
+  if (!user || !guideOn(user)) return false;
+  return preview || !user.isGM;
 }
 
 let wasFighting = null;
@@ -55,6 +59,7 @@ export function renderDock({ preview = previewing } = {}) {
       if (what === "about") log().guard("about me button", () => askAboutMe(game.user));
       if (what === "scene") log().guard("scene button", async () => { await pickScene(game.user); renderDock(); });
       if (what === "ideas") log().guard("ideas button", () => openIdeas());
+      if (what === "off") log().guard("guide off", () => turnOff(game.user));
     });
     doc.body.appendChild(el);
   }
@@ -73,4 +78,12 @@ export function removeDock() {
   globalThis.document?.getElementById?.(DOCK_ID)?.remove();
   wasFighting = null;
   previewing = false;
+}
+
+/** The dock's Turn off button: the guide goes away and the player is told where to turn it back on. */
+export async function turnOff(user = game.user) {
+  await setGuide(user, false);
+  renderDock();
+  await foundry.applications.instances?.get?.("npg-ideas")?.close?.();
+  ui.notifications.info(L("off.done"));
 }

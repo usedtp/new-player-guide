@@ -12,6 +12,8 @@
  * "build-on" (story 9) makes real dnd5e messages for a test character (an in-character line, an ability check, a
  * skill check and a 2024 spell, whispered to the GM and deleted after) and checks each counts as an act, then shows a
  * Build on it idea in the real panel, the 3-in-a-row stop and the Yes, and / No, but card.
+ * "switch-off" (story 7) turns the guide off with the dock's real Turn off button and back on in the real About me
+ * window, and raises the GM's own answers with the ideas panel open. The GM's own answers and switch are put back.
  */
 import { MODULE_ID } from "./id.mjs";
 import { ABOUT_ME_CLASS, askAboutMe } from "./about-me.mjs";
@@ -19,8 +21,9 @@ import { answerRows, answersHTML } from "./answers.mjs";
 import { PROFILE_FLAG, getProfile, hintStyle, shouldAsk } from "./profile.mjs";
 import { DOCK_ID, removeDock, renderDock } from "./dock.mjs";
 import { PLAY_KINDS, SCENES } from "./rules-data.mjs";
-import { IDEAS_ID, openIdeas } from "./ideas.mjs";
-import { actionKind, actorInCombat, buildOnIdea, nextStreak, setBuildOn, showYesAndCard, yesAndDue } from "./build-on.mjs";
+import { IDEAS_ID, openIdeas, pickIdea } from "./ideas.mjs";
+import { OFF_FLAG, guideOn, setGuide } from "./switch.mjs";
+import { actionKind, actorInCombat, buildOnIdea, nextStreak, receiveAction, setBuildOn, showYesAndCard, yesAndDue } from "./build-on.mjs";
 import { STORY_FLAG, cardDue, showStoryCard, storyCardDue, storyCardHTML } from "./story-card.mjs";
 import { PICK_CLASS, POINTER_FLAG, SCENE_FLAG, countOnlyCombats, currentScene, getPick, handOffText } from "./scene.mjs";
 
@@ -41,7 +44,7 @@ export async function aboutWindow(t) {
 
 export async function suite(t) {
   const user = game.user;
-  const flags = [PROFILE_FLAG, SCENE_FLAG, POINTER_FLAG];
+  const flags = [PROFILE_FLAG, SCENE_FLAG, POINTER_FLAG, OFF_FLAG];
   const before = Object.fromEntries(flags.map(f => [f, user.getFlag(MODULE_ID, f)]));
   t.restore.push(async () => {
     removeDock();
@@ -130,6 +133,7 @@ export async function suite(t) {
   await t.feature("ideas", () => ideasFeature(t));
   await t.feature("story-card", () => storyCardFeature(t, user));
   await t.feature("build-on", () => buildOnFeature(t, user));
+  await t.feature("switch-off", () => switchFeature(t, user));
 }
 
 /** Story 3: the ideas panel, written from a test character's sheet, for each scene. */
@@ -409,6 +413,58 @@ async function buildOnFeature(t, user) {
     t.equal(JSON.stringify([...(msg.whisper ?? [])]), JSON.stringify([user.id]), "whispered to that player alone");
     t.ok(/accept what the other players add/.test(msg.content) && /another way forward instead of just saying no/.test(msg.content), "explains Yes, and and No, but");
     await msg.delete();
+  });
+}
+
+/** Story 7: "Fade and switch off". */
+async function switchFeature(t, user) {
+  const dockEl = () => globalThis.document.getElementById(DOCK_ID);
+  const panel = () => globalThis.document.getElementById(IDEAS_ID);
+
+  await t.step("the dock's Turn off button hides the guide; while it is off no dock, card or Build on it idea shows", async () => {
+    await setGuide(user, true);
+    renderDock({ preview: true });
+    await t.press(`#${DOCK_ID} [data-npg="off"]`, { label: "Turn off" });
+    await t.until(() => !guideOn(user) && !dockEl(), "the guide off and the dock gone");
+    t.ok(!renderDock({ preview: true }), "the dock stays gone when something redraws it");
+    // A player with the guide off, everything else due: first session, new to D&D.
+    const player = { id: "test-player", isGM: false, getFlag: (m, f) => (f === OFF_FLAG ? true : f === PROFILE_FLAG ? { dnd: "new", foundry: "new", likes: [] } : undefined) };
+    t.ok(!storyCardDue(player), "no story card");
+    const said = { style: 2, author: { id: "test-other", isGM: false }, speaker: {} };
+    t.ok(!(await receiveAction(said, player)), "no Build on it idea");
+    await setGuide(user, true);
+    t.ok(renderDock({ preview: true }), "back on: the dock shows again");
+    removeDock();
+  });
+
+  await t.step("About me has the switch: saved ticked, the guide goes off; saved unticked, it comes back on", async () => {
+    await user.setFlag(MODULE_ID, PROFILE_FLAG, { dnd: "new", foundry: "new", likes: [] });
+    for (const off of [true, false]) {
+      const pending = askAboutMe(user);
+      const root = await aboutWindow(t);
+      const box = field(root, OFF_FLAG);
+      t.ok(box, "the Turn the guide off box");
+      t.equal(box.checked, !off, `the box shows the switch as it is (${off ? "on" : "off"} now)`);
+      tick(box, off);
+      await t.press(`${WINDOW} button[data-action="save"]`, { label: "Save" });
+      await pending;
+      await t.until(() => guideOn(user) === !off, `the guide ${off ? "off" : "on"} after Save`);
+    }
+  });
+
+  await t.step("raising the answers shrinks the hints in the open ideas panel at once", async () => {
+    const actor = await t.actor({ name: "Test Sage", type: "character" });
+    await user.setFlag(MODULE_ID, PROFILE_FLAG, { dnd: "new", foundry: "new", likes: [] });
+    await openIdeas({ actor, scene: { type: "exploring", goal: "" } });
+    await pickIdea("study");
+    const step = k => panel()?.querySelector(`li[data-step="${k}"]`);
+    await t.until(() => step("click"), "where to click, for a player new to Foundry");
+    const count = () => panel()?.querySelectorAll("li[data-step]").length ?? 0;
+    const before = count();
+    await user.setFlag(MODULE_ID, PROFILE_FLAG, { dnd: "lots", foundry: "lots", likes: [] });
+    await t.until(() => panel() && !step("click"), "where to click gone after Foundry: lots");
+    t.ok(count() < before, `fewer how-to steps (${before} before, ${count()} now)`);
+    await foundry.applications.instances?.get?.(IDEAS_ID)?.close?.();
   });
 }
 

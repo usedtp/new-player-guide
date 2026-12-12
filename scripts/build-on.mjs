@@ -7,6 +7,7 @@ import { log } from "./diag.mjs";
 import { MODULE_ID } from "./id.mjs";
 import { getProfile } from "./profile.mjs";
 import { BUILD_ON_MAX, BUILD_ON_BY_KIND } from "./rules-data.mjs";
+import { guideOn } from "./switch.mjs";
 
 export const YES_AND_FLAG = "yesAndSeen";
 const L = key => game.i18n.localize(`NPG.${key}`);
@@ -119,7 +120,7 @@ export function setBuildOn(act, run = null) { current = act ?? null; streak = ru
  * Acts in combat neither show an idea nor count.
  */
 export async function receiveAction(message, me = game.user) {
-  if (!me || me.isGM) return false;
+  if (!me || me.isGM || !guideOn(me)) return false;
   const act = seenAction(message, me);
   if (!act || actorInCombat(act.actorId)) return false;
   const next = nextStreak(streak, act.from);

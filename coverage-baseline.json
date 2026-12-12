@@ -11,5 +11,6 @@
   "scripts/rules-data.mjs": 100,
   "scripts/scene.mjs": 100,
   "scripts/selftest.mjs": 85,
-  "scripts/story-card.mjs": 100
+  "scripts/story-card.mjs": 100,
+  "scripts/switch.mjs": 100
 }

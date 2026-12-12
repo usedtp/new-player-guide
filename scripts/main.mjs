@@ -4,13 +4,14 @@ import { log } from "./diag.mjs";
 import { MODULE_ID } from "./id.mjs";
 import { askAboutMe, askOnJoin } from "./about-me.mjs";
 import { answerRows, answersAppClass } from "./answers.mjs";
-import { getProfile, hintStyle } from "./profile.mjs";
+import { PROFILE_FLAG, getProfile, hintStyle } from "./profile.mjs";
 import { removeDock, renderDock } from "./dock.mjs";
 import { currentScene, getPick, pickScene } from "./scene.mjs";
 import { ideaList, openIdeas, refreshIdeas, summarize } from "./ideas.mjs";
 import { showStoryCard } from "./story-card.mjs";
 import { suite } from "./selftest.mjs";
 import { receiveAction } from "./build-on.mjs";
+import { OFF_FLAG, guideOn, setGuide } from "./switch.mjs";
 
 let AboutMeMenu = null;
 /**
@@ -54,7 +55,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => log().guard("ready", async () => {
   log().info("ready", { gm: game.user.isGM });
   game.modules.get(MODULE_ID).api = {
-    askAboutMe, getProfile, hintStyle, answerRows, pickScene, getPick, currentScene, openIdeas, ideaList, summarize,
+    askAboutMe, getProfile, guideOn, setGuide, hintStyle, answerRows, pickScene, getPick, currentScene, openIdeas, ideaList, summarize,
     showDock: options => renderDock(options), removeDock
   };
   try {
@@ -65,6 +66,24 @@ Hooks.once("ready", () => log().guard("ready", async () => {
   // After the About me answers, so a player's first answer already counts.
   await showStoryCard(game.user);
 }));
+
+// This player's own answers or switch changed: the dock and an open ideas panel follow at once (the hints shrink as
+// the answers rise; turned off, both go away).
+// Only the answers and the switch: the dock writes its own flags (the first-time arrow) and must not redraw itself away.
+const FOLLOWED = [PROFILE_FLAG, OFF_FLAG];
+const followedChange = changes => {
+  const mine = foundry.utils.getProperty(changes ?? {}, `flags.${MODULE_ID}`) ?? {};
+  const keys = Object.keys(foundry.utils.flattenObject?.(mine) ?? mine).map(k => k.replace(/^-=/, "").split(".")[0]);
+  return keys.some(k => FOLLOWED.includes(k));
+};
+Hooks.on("updateUser", (user, changes) => {
+  if (user?.id !== game.user?.id || !followedChange(changes)) return;
+  log().guard("own answers changed", async () => {
+    if (!guideOn(user)) await foundry.applications.instances?.get?.("npg-ideas")?.close?.();
+    if (globalThis.document?.getElementById?.("npg-dock") || !user.isGM) renderDock();
+    else refreshIdeas();
+  });
+});
 
 // A player saved answers: a GM with the answers window open sees them at once.
 Hooks.on("updateUser", (user, changes) => {
