@@ -8,6 +8,7 @@ import { getProfile, hintStyle } from "./profile.mjs";
 import { removeDock, renderDock } from "./dock.mjs";
 import { currentScene, getPick, pickScene } from "./scene.mjs";
 import { ideaList, openIdeas, refreshIdeas, summarize } from "./ideas.mjs";
+import { showStoryCard } from "./story-card.mjs";
 import { suite } from "./selftest.mjs";
 
 let AboutMeMenu = null;
@@ -60,6 +61,8 @@ Hooks.once("ready", () => log().guard("ready", async () => {
   } catch (err) { log().error("self-test register", err); }
   renderDock();
   await askOnJoin(game.user);
+  // After the About me answers, so a player's first answer already counts.
+  await showStoryCard(game.user);
 }));
 
 // A player saved answers: a GM with the answers window open sees them at once.

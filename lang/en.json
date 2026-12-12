@@ -189,6 +189,14 @@
       "fight": "On your turn, Flight Plan's bar at the bottom of the screen shows the moves and actions for this.",
       "tell": "Tell the GM what your character does.",
       "back": "Back to ideas"
+    },
+    "story": {
+      "from": "New Player Guide",
+      "title": "It's a story, not a win",
+      "describe": "The DM describes the scene: where you are and what's around you.",
+      "you": "You say what your character does. Talk as them, or just describe it.",
+      "result": "The DM tells you what happens. Sometimes they ask you to roll first.",
+      "fail": "There is no winning. Failing a roll can make a better story, so enjoy it and play your character."
     }
   }
 }

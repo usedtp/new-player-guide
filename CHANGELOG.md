@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+- New "It's a story, not a win" card. The first time a player joins with the module, they get one short chat card, seen only by them, that explains how play goes (from the 2024 Player's Handbook, Rhythm of Play): the DM describes the scene, you say what your character does, the DM tells you what happens. It ends: there is no winning, and failing a roll can make a better story.
+- After that first session, the card comes back at most once per session, and only for players who said they are new to D&D in About me. A GM never gets it.
+- On joining, the card comes after the About me questions, so a new player's first answer counts.
+- Live self-test: new "story-card" part with 4 steps.
+
 ## 0.4.0
 - Each idea in the What could I do? panel is now a button. Picking one narrows the panel, the way Flight Plan narrows a move: first the 2024 action (Influence, Search, Study, Utilize or Help, in plain words), then the check it usually needs (for example Charisma (Persuasion) or Wisdom (Insight)), then where to click on the character sheet when the DM asks for the roll.
 - Every how-to ends with "Tell the GM what your character does." The guide never rolls for the player.
