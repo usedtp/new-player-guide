@@ -1,0 +1,11 @@
+{
+  "scripts/about-me.mjs": 96,
+  "scripts/answers.mjs": 100,
+  "scripts/diag.mjs": 72,
+  "scripts/dock.mjs": 100,
+  "scripts/id.mjs": 100,
+  "scripts/main.mjs": 100,
+  "scripts/profile.mjs": 100,
+  "scripts/rules-data.mjs": 100,
+  "scripts/selftest.mjs": 15
+}

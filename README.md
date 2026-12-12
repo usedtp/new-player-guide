@@ -1,2 +1,33 @@
-# new-player-guide
-Foundry VTT module for dnd5e: helps new players decide what their character does and how to do it in Foundry.
+# New Player Guide
+
+Foundry VTT v14 module for dnd5e 6.x. Helps players who are new to D&D, new to Foundry, or both, work out what their character does now and how to do it in Foundry. D&D is about telling a story together, not winning: every idea starts from who the character is.
+
+The GM sets nothing and does nothing. Players make every choice themselves.
+
+## What it does (0.1.0)
+- **About me:** the first time a player joins, a short window asks how much D&D they have played, how much they have used Foundry, and what they enjoy most (up to 2 of the 2024 Dungeon Master's Guide's 8 kinds of play). The guide fits its tips to these answers.
+- **About me button:** on the left of each player's screen, to change the answers any time. Also in the module's settings.
+- **Player answers:** a read-only window in the GM's module settings listing each player's answers.
+
+Coming next: a big, obvious button for picking the kind of scene (talking, exploring, fighting), with combat handed to Flight Plan on its own.
+
+## Settings
+| Key | Label | Type | Default |
+| --- | --- | --- | --- |
+| aboutMe (menu) | About me | window, every user | |
+| playerAnswers (menu) | Player answers | window, GM only | |
+
+Answers are kept on each player's own user (flag `new-player-guide.profile`: `dnd`, `foundry`, `likes`).
+
+## Requirements
+- Foundry VTT v14, dnd5e 6.x
+- usedtp Logger 1.16.0 or newer
+
+## Errors and reports
+Every error goes to usedtp Logger. The live self-test runs from usedtp Logger in the GM's browser.
+
+## Install
+Manifest URL: `https://github.com/usedtp/new-player-guide/releases/latest/download/module.json`
+
+## Release
+Bump `version` in module.json, add a `## x.y.z` entry to CHANGELOG.md, open a pull request. When "check / check" passes and it merges, the release workflow tags the version and attaches module.json and module.zip. Never delete or re-tag a release.

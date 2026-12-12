@@ -1,0 +1,47 @@
+{
+  "NPG": {
+    "exp": { "new": "New to it", "some": "Played a bit", "lots": "Played lots" },
+    "kind": {
+      "acting": { "name": "Acting", "hint": "Speaking and acting as your character, using their voice and personality." },
+      "exploring": { "name": "Exploring", "hint": "Seeing what's around the next corner, finding clues and treasure." },
+      "fighting": { "name": "Fighting", "hint": "Battling villains and monsters." },
+      "instigating": { "name": "Making things happen", "hint": "Pushing the story forward, even if it's risky." },
+      "optimizing": { "name": "Optimizing", "hint": "Building your character to be the best they can be." },
+      "problem-solving": { "name": "Problem-solving", "hint": "Puzzles, plans and working out what people really want." },
+      "socializing": { "name": "Socializing", "hint": "Mostly here to spend time with friends. No pressure." },
+      "storytelling": { "name": "Storytelling", "hint": "Adding to the story and seeing your character's part in it." }
+    },
+    "about": {
+      "title": "About me",
+      "intro": "Three quick questions, so the guide's tips fit you. You can change them any time from the About me button.",
+      "dnd": "How much D&D have you played?",
+      "foundry": "How much have you used Foundry?",
+      "likes": "What do you enjoy most? Pick up to {max}.",
+      "tooMany": "Pick up to {max}. Untick one to choose another.",
+      "save": "Save",
+      "later": "Later",
+      "cancel": "Cancel",
+      "missing": "Please answer both experience questions, then Save.",
+      "saved": "Thanks. The guide will fit its tips to your answers."
+    },
+    "dock": {
+      "about": "About me",
+      "aboutHint": "Change your answers about how much you've played and what you enjoy."
+    },
+    "menu": {
+      "aboutMe": { "name": "About me", "label": "About me", "hint": "Your answers about how much you've played and what you enjoy." },
+      "answers": { "name": "Player answers", "label": "Player answers", "hint": "See what each player answered about their experience and what they enjoy. Read only." }
+    },
+    "answers": {
+      "title": "Player answers",
+      "intro": "What each player told the guide. Players change these themselves from the About me button.",
+      "player": "Player",
+      "dnd": "D&D",
+      "foundry": "Foundry",
+      "likes": "Enjoys",
+      "none": "Nothing picked",
+      "notYet": "Not answered yet",
+      "noPlayers": "No player accounts in this world yet."
+    }
+  }
+}
