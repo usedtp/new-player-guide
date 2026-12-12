@@ -1,8 +1,10 @@
 // The guide's buttons on a player's screen. Players only: the GM sets nothing and sees no dock.
-// A large scene button (story 2) that shows the current scene and opens the three choices, and About me (story 1).
+// A large scene button (story 2) that shows the current scene and opens the three choices, About me (story 1), and
+// What could I do? (story 3), the ideas panel.
 import { log } from "./diag.mjs";
 import { MODULE_ID } from "./id.mjs";
 import { askAboutMe } from "./about-me.mjs";
+import { openIdeas, refreshIdeas } from "./ideas.mjs";
 import { POINTER_FLAG, SCENE_ICONS, currentScene, handOffText, pickScene, pointerDue } from "./scene.mjs";
 
 export const DOCK_ID = "npg-dock";
@@ -19,7 +21,9 @@ export function dockHTML({ scene = { type: null, goal: "", auto: false }, pointe
       <i class="${type ? SCENE_ICONS[type] : "fa-solid fa-signs-post"}"></i>
       <span class="npg-scene-text"><strong>${esc(label)}</strong><small>${esc(sub)}</small></span></button>${arrow}
     <button type="button" class="npg-about" data-npg="about" title="${esc(L("dock.aboutHint"))}">
-      <i class="fa-solid fa-user-pen"></i><span>${esc(L("dock.about"))}</span></button>`;
+      <i class="fa-solid fa-user-pen"></i><span>${esc(L("dock.about"))}</span></button>
+    <button type="button" class="npg-ideas-button" data-npg="ideas" title="${esc(L("dock.ideasHint"))}">
+      <i class="fa-solid fa-lightbulb"></i><span>${esc(L("dock.ideas"))}</span></button>`;
 }
 
 /** Who gets the dock: players, never a GM. `preview` shows it to anyone (the self-test runs as GM). */
@@ -50,6 +54,7 @@ export function renderDock({ preview = previewing } = {}) {
       const what = ev.target?.closest?.("[data-npg]")?.dataset?.npg;
       if (what === "about") log().guard("about me button", () => askAboutMe(game.user));
       if (what === "scene") log().guard("scene button", async () => { await pickScene(game.user); renderDock(); });
+      if (what === "ideas") log().guard("ideas button", () => openIdeas());
     });
     doc.body.appendChild(el);
   }
@@ -59,6 +64,7 @@ export function renderDock({ preview = previewing } = {}) {
   if (pointer) log().guard("pointer shown", () => user.setFlag(MODULE_ID, POINTER_FLAG, true));
   if (scene.auto && wasFighting !== true) ui.notifications.info(handOffText());
   wasFighting = scene.auto;
+  log().guard("ideas refresh", refreshIdeas);
   return el;
 }
 

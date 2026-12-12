@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+- New "What could I do?" button on each player's screen opens a panel of ideas for their own character in the current scene, best fit first.
+- Talking: five ideas (learn what they want, win their trust, persuade, mislead, stay quiet and watch), with the player's goal shown if they typed one. Exploring: look around, study something, use or try something, help a friend (the Search, Study, Utilize and Help actions of the 2024 Player's Handbook).
+- Each idea is written from the character sheet: background, species, class, alignment, and the highest and lowest ability, with the 2024 Player's Handbook's personality words for them (for example "You're a Sage with high Intelligence (curious). Your character might study something here before anyone touches it"). A good-aligned character is told a lie may not come easily.
+- The backstory is quoted for the player to think from; with no backstory, ideas still work and one line suggests adding one. Items marked as 2014 rules on the sheet are never named.
+- Fighting: the panel reminds the player it's a story, not a win, adds what their character might want from the fight, and has a Show Flight Plan's bar button. Flight Plan still runs the turn, so there is one combat screen.
+- No character linked to the player: one line says how to pick theirs.
+- Live self-test: new part "ideas" (6 steps) opens the panel from the dock and checks each scene against a test 2024 character.
+
 ## 0.2.0
 - A large scene button on the left of each player's screen shows what's happening and opens three big choices: Talking, Exploring and Fighting (the three kinds of play in the 2024 Player's Handbook, Rhythm of Play). Players pick it themselves; the GM sets nothing. Before a first pick it glows and reads "Pick a scene".
 - Picking Talking lets the player type an optional one-line goal, like "get past the guard". The button shows it.

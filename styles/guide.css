@@ -44,3 +44,11 @@
 @keyframes npg-glow { from { box-shadow: 0 0 4px #c9a227; } to { box-shadow: 0 0 14px #ffd75e; } }
 .npg-scene-pick .form-footer button { font-size: var(--font-size-18, 18px); padding: 14px 8px; }
 .npg-scene-pick .npg-goal input { width: 100%; margin-top: 4px; }
+
+/* Story 3: the ideas panel. */
+.npg-dock .npg-ideas-button { display: flex; align-items: center; gap: 6px; }
+.npg-ideas .npg-who { margin: 0 0 4px; }
+.npg-ideas .npg-goal, .npg-ideas .npg-reminder { font-weight: bold; }
+.npg-ideas .npg-idea-list { margin: 6px 0; padding-left: 1.4em; }
+.npg-ideas .npg-idea-list li { margin: 0 0 8px; line-height: 1.35; }
+.npg-ideas .npg-backstory { font-style: italic; }
