@@ -450,13 +450,16 @@ async function switchFeature(t, user) {
       t.ok(box, "the Turn the guide off box");
       t.equal(box.checked, !off, `the box shows the switch as it is (${off ? "on" : "off"} now)`);
       tick(box, off);
-      await t.press(`${WINDOW} button[data-action="save"]`, { label: "Save" });
+      await t.press(`button[data-action="save"]`, { root, label: "Save" });
       await pending;
       await t.until(() => guideOn(user) === !off, `the guide ${off ? "off" : "on"} after Save`);
+      // The saved window stays on the page while it closes; wait it out, or the next round finds and ticks the old one.
+      await t.until(() => !globalThis.document.querySelector(WINDOW), "the About me window closed");
     }
   });
 
   await t.step("raising the answers shrinks the hints in the open ideas panel at once", async () => {
+    await setGuide(user, true);
     const actor = await t.actor({ name: "Test Sage", type: "character" });
     await user.setFlag(MODULE_ID, PROFILE_FLAG, { dnd: "new", foundry: "new", likes: [] });
     await openIdeas({ actor, scene: { type: "exploring", goal: "" } });
@@ -475,6 +478,7 @@ async function switchFeature(t, user) {
 /** Story 10: "Coach away from bad habits". */
 async function habitsFeature(t) {
   await t.step("the dock's Table habits button opens a page of all 14 habits, each with what to try", async () => {
+    await setGuide(game.user, true);
     renderDock({ preview: true });
     await t.press(`#${DOCK_ID} [data-npg="habits"]`, { label: "Table habits" });
     const page = await t.until(() => globalThis.document.querySelector(`.${HABITS_CLASS}`), "the Good table habits page");
