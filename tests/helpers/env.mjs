@@ -41,6 +41,16 @@ export function setup(o = {}) {
     };
   }
 
+  // KIT-GAP: Foundry's registerMenu refuses a type that is not an ApplicationV2 (or FormApplication) subclass,
+  // throwing in the "init" hook. The kit takes anything, which hid exactly that bug (0.3.0).
+  const registerMenu = game.settings.registerMenu;
+  game.settings.registerMenu = (m, k, data = {}) => {
+    if (!(data.type?.prototype instanceof foundry.applications.api.ApplicationV2)) {
+      throw new Error("You must provide a menu type that is a FormApplication or ApplicationV2 instance or subclass");
+    }
+    return registerMenu(m, k, data);
+  };
+
   /** Run every hook registered under name, as Foundry does, and wait for async handlers. */
   env.fire = async (name, ...a) => { Hooks.callAll(name, ...a); await env.settle(); };
   /** A form's values as readForm returns them, for a DialogV2 answer. */
@@ -62,6 +72,13 @@ export function setup(o = {}) {
       const el = { tagName: tag.toUpperCase(), id: "", className: "", innerHTML: "", dataset: {}, listeners: [] };
       el.addEventListener = (type, fn) => { if (type === "click") el.listeners.push(fn); };
       el.remove = () => { if (byId.get(el.id) === el) byId.delete(el.id); };
+      // A child found by [data-npg="x"] (or the pointer) in the element's own HTML. CSS is not applied in Node, so
+      // a found child reports the dock's minimum width; its size is checked only by the live self-test.
+      el.querySelector = sel => {
+        const key = /\[data-npg="([\w-]+)"\]/.exec(sel)?.[1] ?? (sel === ".npg-pointer" ? "pointer" : null);
+        if (!key || !el.innerHTML.includes(`data-npg="${key}"`)) return null;
+        return { dataset: { npg: key }, textContent: el.innerHTML.replace(/<[^>]*>/g, " ").replace(/&#x27;/g, "'"), getBoundingClientRect: () => ({ width: 210 }) };
+      };
       return el;
     };
     globalThis.document = {

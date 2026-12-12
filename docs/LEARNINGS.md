@@ -12,6 +12,9 @@ One line each: what happens, what to do, date, how checked. Shared usedtp facts 
 
 - The kit's ApplicationV2 draws nothing, so the self-test's ideas steps run on the mock with a render that keeps the panel's HTML (tests/selftest.test.mjs, KIT-GAP). The kit's game.modules is closed: a test turns another module on with setup({ moduleFallback }). (2026-12-12, failed until fixed)
 
+- The kit's registerMenu took any type, so a plain class passed every test and failed in Foundry. The test helper now refuses a type that is not an ApplicationV2 subclass, as Foundry does (KIT-GAP). (2026-12-12, live self-test 0.3.0 failed the answers step)
+- A DialogV2 stays on the page for a moment after Save while it closes. A self-test that reopens it at once must wait for the old one to go and take the newest match, or it edits the closing window. (2026-12-12, live self-test 0.3.0 failed the reopen step)
+
 ## Foundry and dnd5e
 - Answers live on the player's own User as a flag. Inferred, not yet checked live with a player account: Foundry v14 lets a non-GM update flags on their own User. The self-test runs as GM, so it cannot prove this; watch the logger for "update" errors from players. (2026-12-12)
 - DialogV2 `render` option takes (event, dialog); the change listener limiting kinds of play is added on `dialog.element`. Checked only by the live self-test step "a third kind of play is unticked". (2026-12-12)
@@ -21,6 +24,9 @@ One line each: what happens, what to do, date, how checked. Shared usedtp facts 
 
 - Flight Plan's bar has no api, but its key action "flight-plan.toggleBar" is in game.keybindings.actions. The guide calls its onDown only when #flight-plan-panel is not on the page, because the same key hides a shown bar. (2026-12-12, flight-plan 0.50.3 panel-wire.mjs read)
 - dnd5e sheet reads for ideas: class, species ("race") and background are items; system.source.rules "2014" marks a 2014 item, which is skipped. Alignment is system.details.alignment, backstory system.details.biography.value (HTML). (2026-12-12, unverified live until the ideas self-test runs)
+
+- game.settings.registerMenu throws unless the type is an ApplicationV2 or FormApplication subclass. Thrown in "init", it also skipped every menu registered after it in the same hook. Register each menu in its own try. (2026-12-12, live self-test 0.3.0)
+- The self-test runs as GM, who owns every actor, so any running world combat made the GM's test dock Fighting. Self-test steps count only their own combat (countOnlyCombats in scene.mjs). (2026-12-12, live self-test 0.3.0 reported the scene steps not run)
 
 ## Rules
 - DMG 2024 chapter 2 "Know Your Players" lists 8 kinds of play: acting, exploring, fighting, instigating, optimizing, problem-solving, socializing, storytelling. Socializing: "don't try to force these players to be more involved than they want to be". (2026-12-12, rulebooks/dmg-2024.txt read)

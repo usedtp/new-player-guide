@@ -10,24 +10,36 @@ import { currentScene, getPick, pickScene } from "./scene.mjs";
 import { ideaList, openIdeas, refreshIdeas, summarize } from "./ideas.mjs";
 import { suite } from "./selftest.mjs";
 
-/** The settings menu entry for players: opens the About me window. Foundry calls render() on a new instance. */
-export class AboutMeMenu {
-  render() {
-    log().guard("about me menu", () => askAboutMe(game.user));
-    return this;
-  }
+let AboutMeMenu = null;
+/**
+ * The settings menu entry for players: opens the About me window. Foundry only takes an ApplicationV2 (or
+ * FormApplication) subclass as a menu type and calls render() on a new instance; this one draws nothing itself.
+ */
+export function aboutMeMenuClass() {
+  if (AboutMeMenu) return AboutMeMenu;
+  AboutMeMenu = class AboutMeMenu extends foundry.applications.api.ApplicationV2 {
+    render() {
+      log().guard("about me menu", () => askAboutMe(game.user));
+      return this;
+    }
+  };
+  return AboutMeMenu;
 }
 
 Hooks.once("init", () => {
-  game.settings.registerMenu(MODULE_ID, "aboutMe", {
+  // Each menu on its own, so one refused registration never takes the other with it.
+  const menu = (key, data) => {
+    try { game.settings.registerMenu(MODULE_ID, key, data); } catch (err) { log().error(`settings menu ${key}`, err); }
+  };
+  menu("aboutMe", {
     name: "NPG.menu.aboutMe.name",
     label: "NPG.menu.aboutMe.label",
     hint: "NPG.menu.aboutMe.hint",
     icon: "fa-solid fa-user-pen",
-    type: AboutMeMenu,
+    type: aboutMeMenuClass(),
     restricted: false
   });
-  game.settings.registerMenu(MODULE_ID, "playerAnswers", {
+  menu("playerAnswers", {
     name: "NPG.menu.answers.name",
     label: "NPG.menu.answers.label",
     hint: "NPG.menu.answers.hint",

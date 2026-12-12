@@ -36,6 +36,7 @@ export async function setPick(user, type, goal = "") {
 /** True when a started combat holds a token whose actor this user owns. */
 export function inCombat(user, combats = game.combats) {
   for (const combat of combats ?? []) {
+    if (onlyCombats && !onlyCombats.has(combat.id)) continue;
     if (!(combat.started || combat.round > 0)) continue;
     for (const c of combat.combatants ?? []) {
       if (c.actor?.testUserPermission?.(user, "OWNER")) return true;
@@ -43,6 +44,13 @@ export function inCombat(user, combats = game.combats) {
   }
   return false;
 }
+
+/**
+ * Self-test only: count only these combat ids (a Set), or every combat (null). The GM owns every actor, so a combat
+ * already running in the GM's world would otherwise make the GM's test dock Fighting from the start.
+ */
+let onlyCombats = null;
+export function countOnlyCombats(ids = null) { onlyCombats = ids; }
 
 /** What the scene button shows: { type, goal, auto } where auto means combat set it. type is null before a pick. */
 export function currentScene(user = game.user, combats = game.combats) {
