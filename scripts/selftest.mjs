@@ -24,7 +24,7 @@ import { DOCK_ID, removeDock, renderDock } from "./dock.mjs";
 import { PLAY_KINDS, SCENES } from "./rules-data.mjs";
 import { IDEAS_ID, openIdeas, pickIdea } from "./ideas.mjs";
 import { OFF_FLAG, guideOn, setGuide } from "./switch.mjs";
-import { HABITS_CLASS, NUDGES, attackOnFriend, droppedToZero, habitIn, idleRun, searchRun, tipAllowed } from "./habits.mjs";
+import { HABITS_CLASS, NUDGES, attackOnFriend, droppedToZero, habitIn, idleRun, nearestFeet, searchRun, tipAllowed } from "./habits.mjs";
 import { HABITS, SPOTLIGHT_RUN } from "./rules-data.mjs";
 import { actionKind, actorInCombat, buildOnIdea, nextStreak, receiveAction, setBuildOn, showYesAndCard, yesAndDue } from "./build-on.mjs";
 import { STORY_FLAG, cardDue, showStoryCard, storyCardDue, storyCardHTML } from "./story-card.mjs";
@@ -485,7 +485,7 @@ async function habitsFeature(t) {
     removeDock();
   });
 
-  await t.step("tips for friendly targets, repeated searching, idling, hidden dice, the spotlight and failing well: once a session, each with a switch, fewer for socializers", async () => {
+  await t.step("tips for friendly targets, repeated searching, idling, wandering off, hidden dice, the spotlight and failing well: once a session, each with a switch, fewer for socializers", async () => {
     t.equal(habitIn({ mine: true, rolled: true, hidden: true }, 0).habit, "hiddenDice", "own private roll");
     t.equal(habitIn({ mine: false, rolled: true, hidden: true }, 0).habit, null, "someone else's private roll");
     t.equal(habitIn({ mine: true, act: true }, SPOTLIGHT_RUN - 1).habit, "spotlight", `the ${SPOTLIGHT_RUN}th act in a row`);
@@ -497,6 +497,7 @@ async function habitsFeature(t) {
     t.equal(searchRun({ mine: false, act: true }, 2), 0, "another act starts the count again");
     t.equal(idleRun({ mine: false, act: true }, 7), 8, "an 8th act by others while this character does nothing");
     t.equal(idleRun({ mine: true, act: true }, 7), 0, "this character acting starts the count again");
+    t.equal(nearestFeet({ x: 0, y: 0 }, [{ x: 1300, y: 500 }], { size: 100, distance: 5 }), 65, "13 squares away, diagonals count 5 feet");
     t.ok(!tipAllowed("hiddenDice", { shown: ["hiddenDice"] }), "once per habit per session");
     t.ok(!tipAllowed("spotlight", { on: false }), "a switched-off tip");
     t.ok(!tipAllowed("spotlight", { shown: ["soreLoser"], light: true }), "a socializer gets at most one");

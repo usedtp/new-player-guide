@@ -105,3 +105,23 @@ test("staying with the scene: 8 acts by other players while this player's charac
   await said(scout, "p2"); await env.settle();
   assert.deepEqual(env.notes.map(n => n.message), ["The scene is moving. What is your character doing right now?"]);
 });
+
+test("staying with the group: this player's token over 60 feet from every other player character for 2 minutes gets the tip", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const scene = env.scene();
+  const mine = env.token(scene, sage, { x: 0, y: 0 });
+  env.token(scene, scout, { x: 1200, y: 0 });
+  assert.equal(h.nearestFeet({ x: 0, y: 0 }, [{ x: 1200, y: 600 }]), 60, "diagonals count 5 feet a square");
+  assert.equal(h.watchGroup(scene), false, "60 feet is still with the group");
+  await mine.update({ x: -100 }); await env.settle();
+  assert.equal(h.farFromGroup(scene), true);
+  t.mock.timers.tick(60 * 1000);
+  assert.equal(env.notes.length, 0, "not yet");
+  await mine.update({ x: 0 }); await env.settle();
+  t.mock.timers.tick(2 * 60 * 1000);
+  assert.equal(env.notes.length, 0, "came back in time");
+  await mine.update({ x: -200 }); await env.settle();
+  t.mock.timers.tick(2 * 60 * 1000);
+  assert.deepEqual(env.notes.map(n => n.message), ["Your character is far from the group. What brings them back to the others?"]);
+  h.resetTips();
+});

@@ -14,7 +14,7 @@ Design by Mick Kitor, 2026-12-12. Same framework as the other usedtp modules (us
 | 7. Fade and switch off | Built, 0.7.0 |
 | 8. Use my own AI (optional) | Not started |
 | 9. Yes, and | Built, 0.6.0 |
-| 10. Coach away from bad habits | Partly built, 0.10.0: page, first-session card line, tips for hidden dice, spotlight, 0 Hit Points, attacks while a friendly token is targeted (0.9.0), 3 Perception or Investigation checks in a row (0.9.0) and idle while others act 8 times (0.10.0). Not built: tip for lone wolf (far from the group) |
+| 10. Coach away from bad habits | Built 0.8.0 to 0.11.0: page, first-session card line, private tips for all 7 habits the module can see (hidden dice, spotlight, 0 Hit Points, attacks while a friendly token is targeted, 3 Perception or Investigation checks in a row, idle while others act 8 times, over 60 feet from the group for 2 minutes) |
 
 Suggested build order for the rest: 4, 5, 9, 10, 7, 6, 8.
 

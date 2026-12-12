@@ -111,7 +111,7 @@ export const BUILD_ON_BY_KIND = { chat: "react", check: "help", item: "detail", 
  */
 export const HABITS = [
   { key: "spotlight", nudge: true }, { key: "backseat" }, { key: "blocker" }, { key: "rulesLawyer" },
-  { key: "murderhobo", nudge: true }, { key: "loneWolf" }, { key: "exploiting" }, { key: "metagaming" }, { key: "staller" },
+  { key: "murderhobo", nudge: true }, { key: "loneWolf", nudge: true }, { key: "exploiting" }, { key: "metagaming" }, { key: "staller" },
   { key: "cautious", nudge: true }, { key: "distracted", nudge: true }, { key: "soreLoser", nudge: true }, { key: "hiddenDice", nudge: true }, { key: "hook" }
 ];
 export const SPOTLIGHT_RUN = 5;
@@ -119,5 +119,8 @@ export const SPOTLIGHT_RUN = 5;
 export const SEARCH_RUN = 3;
 /** IDLE_RUN: this many acts by other players while this player's character does nothing gets the "staying with the scene" tip. */
 export const IDLE_RUN = 8;
+/** LONE_FEET and LONE_MS: a player's character token more than this many feet from every other player character (2024 grid: each square 5 feet, diagonals too), out of combat, for this long, gets the "staying with the group" tip. */
+export const LONE_FEET = 60;
+export const LONE_MS = 2 * 60 * 1000;
 /** Skills that look for danger or clues (2024 PHB Search and Study actions). */
 export const SEARCH_SKILLS = ["prc", "inv"];

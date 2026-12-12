@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0
+- Last private tip for story 10, "Coach away from bad habits", same rules as the others: staying with the group. When a player's character token stays more than 60 feet from every other player character, out of combat, for 2 minutes, that player sees "Your character is far from the group. What brings them back to the others?" Moving back within 60 feet stops the clock.
+- Story 10 is now built.
+- Live self-test: the habits tips step checks the distance rule (35 steps in all).
+
 ## 0.10.0
 - One more private tip (story 10), same rules as the others: staying with the scene. When other players' characters act 8 times while this player's character does nothing, that player sees "The scene is moving. What is your character doing right now?"
 - Still not built (taught on the page only): the tip for staying with the group (a token far from the others).
