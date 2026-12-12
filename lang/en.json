@@ -251,7 +251,9 @@
       },
       "loneWolf": {
         "name": "Staying with the group",
-        "try": "Your character is part of a team. Find a reason to work with the others, even when you disagree."
+        "try": "Your character is part of a team. Find a reason to work with the others, even when you disagree.",
+        "tip": "Your character is far from the group. What brings them back to the others?",
+        "setting": "Tip: staying with the group"
       },
       "exploiting": {
         "name": "Fun for everyone",

@@ -1,4 +1,4 @@
-// "Coach away from bad habits" (story 10). Six habits (staying with the scene: 8 acts by other players while this player's character does nothing) the module can see get a private nudge: talking before fighting
+// "Coach away from bad habits" (story 10). Seven habits (staying with the group: own token over 60 feet from every other player character, out of combat, for 2 minutes) (staying with the scene: 8 acts by other players while this player's character does nothing) the module can see get a private nudge: talking before fighting
 // (an own attack while a friendly token is targeted), taking a chance (3 own Perception or Investigation checks in a row), hidden dice (a
 // player's own roll made private or blind), failing well (their character drops to 0 Hit Points) and the spotlight (one player's character acting again and again out of combat while
 // no other player's does). The other habits are taught in the "Good table habits" page and the first-session card.
@@ -8,7 +8,8 @@
 import { log } from "./diag.mjs";
 import { MODULE_ID } from "./id.mjs";
 import { getProfile } from "./profile.mjs";
-import { HABITS, IDLE_RUN, LIGHT_HINTS_FOR, SEARCH_RUN, SEARCH_SKILLS, SPOTLIGHT_RUN } from "./rules-data.mjs";
+import { actorInCombat } from "./build-on.mjs";
+import { HABITS, IDLE_RUN, LIGHT_HINTS_FOR, LONE_FEET, LONE_MS, SEARCH_RUN, SEARCH_SKILLS, SPOTLIGHT_RUN } from "./rules-data.mjs";
 import { guideOn } from "./switch.mjs";
 
 const L = key => game.i18n.localize(`NPG.${key}`);
@@ -62,7 +63,7 @@ let idle = 0;
 let run = 0;
 let searches = 0;
 /** A new session (tests only). */
-export function resetTips() { shown = []; run = 0; searches = 0; idle = 0; }
+export function resetTips() { shown = []; run = 0; searches = 0; idle = 0; clearTimeout(farTimer); farTimer = null; }
 
 /** A chat message arrived in this player's browser: a private tip if it shows a habit. Returns the habit or null. */
 export function watchHabits(message, act, me = game.user) {
@@ -93,6 +94,32 @@ export function watchHabits(message, act, me = game.user) {
   const given = giveTip(found.habit, me);
   if (given === "spotlight") run = 0;
   return given;
+}
+
+/** Feet from a token to the nearest other token, counting squares as the 2024 grid does (diagonals 5 feet). Pure. */
+export function nearestFeet(me, others, { size = 100, distance = 5 } = {}) {
+  if (!others.length) return null;
+  return Math.min(...others.map(o => Math.max(Math.abs(o.x - me.x), Math.abs(o.y - me.y)) / size * distance));
+}
+
+/** Whether one of this player's character tokens is out of combat and more than LONE_FEET from every other player character. */
+export function farFromGroup(scene = canvas?.scene, me = game.user) {
+  const pcs = (scene?.tokens?.contents ?? [...(scene?.tokens ?? [])]).filter(t => t.actor?.type === "character" && t.actor.hasPlayerOwner);
+  const mine = pcs.filter(t => t.actor.testUserPermission?.(me, "OWNER"));
+  const others = pcs.filter(t => !mine.includes(t));
+  const grid = { size: scene?.grid?.size ?? 100, distance: scene?.grid?.distance ?? 5 };
+  return mine.some(t => !actorInCombat(t.actor.id) && (nearestFeet(t, others, grid) ?? 0) > LONE_FEET);
+}
+
+let farTimer = null;
+/** A token moved: start the timer when this player's character is far from the group, stop it when back. Returns whether it is far. */
+export function watchGroup(scene = canvas?.scene, me = game.user) {
+  if (!me || me.isGM || !guideOn(me) || !farFromGroup(scene, me)) {
+    clearTimeout(farTimer); farTimer = null;
+    return false;
+  }
+  farTimer ??= setTimeout(() => { farTimer = null; if (guideOn(me) && farFromGroup(canvas?.scene, me)) giveTip("loneWolf", me); }, LONE_MS);
+  return true;
 }
 
 /** Whether an actor update drops a character to 0 Hit Points. Pure. */

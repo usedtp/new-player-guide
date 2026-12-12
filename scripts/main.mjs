@@ -11,7 +11,7 @@ import { ideaList, openIdeas, refreshIdeas, summarize } from "./ideas.mjs";
 import { showStoryCard } from "./story-card.mjs";
 import { suite } from "./selftest.mjs";
 import { receiveAction, seenAction } from "./build-on.mjs";
-import { openHabits, registerTipSettings, watchFall, watchHabits } from "./habits.mjs";
+import { openHabits, registerTipSettings, watchFall, watchGroup, watchHabits } from "./habits.mjs";
 import { OFF_FLAG, guideOn, setGuide } from "./switch.mjs";
 
 let AboutMeMenu = null;
@@ -107,6 +107,7 @@ Hooks.on("createChatMessage", message => log().guard("build on it", async () => 
 
 // The player's own character fell to 0 Hit Points: a private tip about failing well (story 10).
 Hooks.on("updateActor", (actor, changes) => log().guard("habit fall", () => watchFall(actor, changes)));
+Hooks.on("updateToken", (token, changes) => { if ("x" in changes || "y" in changes) log().guard("habit group", () => watchGroup(token.parent)); });
 
 // The sheet changed (a backstory added, a score raised): an open ideas panel follows.
 for (const hook of ["updateActor", "createItem", "deleteItem", "updateItem"]) Hooks.on(hook, () => log().guard("ideas refresh", refreshIdeas));
