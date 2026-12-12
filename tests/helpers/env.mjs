@@ -95,6 +95,22 @@ export function setup(o = {}) {
    * act on the GM's page, not the player's. The kit fires hooks only where the change was made, so a test then
    * fires the same hook as the player's browser receives it (env.fire("updateCombat", ...)).
    */
+  /**
+   * KIT-GAP: Foundry draws each new chat message and fires renderChatMessageHTML with its element; the kit draws none.
+   * env.drawChat() does that for every message created from then on, with an element holding the message's content
+   * (querySelector finds a ".class" in it). Returns the hook id.
+   */
+  env.drawChat = () => Hooks.on("createChatMessage", message => {
+    const html = {
+      innerHTML: message.content ?? "",
+      dataset: { messageId: message.id },
+      querySelector: sel => {
+        const cls = /^\.([\w-]+)$/.exec(sel)?.[1];
+        return cls && new RegExp(`class="[^"]*\\b${cls}\\b`).test(html.innerHTML) ? {} : null;
+      }
+    };
+    Hooks.callAll("renderChatMessageHTML", message, html, {});
+  });
   env.onGM = async fn => {
     const page = globalThis.document;
     const me = globalThis.game.user.id;

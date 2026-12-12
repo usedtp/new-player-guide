@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.1
+- Self-test fix, nothing changes for players: the step that checks the "It's a story, not a win" card shows in the player's chat timed out in a live run. It looked inside only the first chat log on the page, and Foundry can draw a new message somewhere else (the pop-up beside the sidebar). The step now waits for Foundry to draw the card wherever it shows it. The card itself was posted and whispered correctly in that run.
+
 ## 0.5.0
 - New "It's a story, not a win" card. The first time a player joins with the module, they get one short chat card, seen only by them, that explains how play goes (from the 2024 Player's Handbook, Rhythm of Play): the DM describes the scene, you say what your character does, the DM tells you what happens. It ends: there is no winning, and failing a roll can make a better story.
 - After that first session, the card comes back at most once per session, and only for players who said they are new to D&D in About me. A GM never gets it.

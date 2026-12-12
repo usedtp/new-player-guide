@@ -8,6 +8,7 @@ const env = setup({ me: "gm1" });
 env.page();
 await import("../scripts/main.mjs");
 const { suite } = await import("../scripts/selftest.mjs");
+let drawing = env.drawChat();
 
 function fakeKit() {
   const steps = [];
@@ -113,4 +114,36 @@ test("the ideas part passes end to end on the mock: panel per scene, the test ch
   const ideas = t.steps.filter(s => s.feature === "ideas");
   assert.equal(ideas.length, 10);
   assert.deepEqual(ideas.filter(s => !s.pass).map(s => `${s.name}: ${s.error}`), []);
+});
+
+const storyStep = t => t.steps.find(s => s.feature === "story-card" && /real chat card/.test(s.name));
+
+test("the story card step finds the card when the page has more than one chat log and the first one is not where it was drawn", async () => {
+  // Foundry v14 can have a second chat log on the page (the pop-up beside the sidebar). 0.5.0 looked only inside the
+  // first ".chat-log" and timed out in a live run. Here the first log is empty and Foundry draws the card elsewhere.
+  const page = globalThis.document;
+  const emptyLog = { querySelector: () => null };
+  globalThis.document = { ...page, querySelector: sel => (/chat-log/.test(sel) ? emptyLog : null) };
+  try {
+    const t = fakeKit();
+    await suite(t);
+    for (const fn of t.restore.reverse()) await fn();
+    assert.equal(storyStep(t)?.pass, true, storyStep(t)?.error);
+  } finally {
+    globalThis.document = page;
+  }
+});
+
+test("the story card step fails when Foundry never draws the card, so a pass means the card was really shown", async () => {
+  Hooks.off("createChatMessage", drawing);
+  try {
+    const t = fakeKit();
+    await suite(t);
+    for (const fn of t.restore.reverse()) await fn();
+    assert.equal(storyStep(t)?.pass, false);
+    assert.match(storyStep(t).error, /the card drawn in the chat/);
+    assert.equal(game.messages.contents.filter(m => m.flags?.[MODULE]?.storyCard).length, 0, "the test card is still deleted");
+  } finally {
+    drawing = env.drawChat();
+  }
 });

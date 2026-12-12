@@ -313,13 +313,26 @@ async function storyCardFeature(t, user) {
 
   await t.step("the real chat card goes to that one player only and shows in their chat", async () => {
     const seen = user.getFlag(MODULE_ID, STORY_FLAG);
-    const msg = await showStoryCard(user, { force: true });
-    t.restore.push(() => msg && game.messages.get(msg.id)?.delete());
-    t.ok(msg, "card posted");
-    t.equal(JSON.stringify([...(msg.whisper ?? [])]), JSON.stringify([user.id]), "whispered to that player alone");
-    t.equal(user.getFlag(MODULE_ID, STORY_FLAG), seen, "the GM's own note is unchanged");
-    const log = globalThis.document.querySelector("#chat-log, .chat-log");
-    if (log) await t.until(() => log.querySelector(`[data-message-id="${msg.id}"] .npg-story-card`), "the card in the chat log");
+    // Foundry draws a new message wherever this user's chat shows it (the sidebar log, or the pop-up beside it when
+    // the chat tab is not open) and fires renderChatMessageHTML each time. The page can hold more than one chat log,
+    // so the step listens for that draw instead of looking inside one log.
+    const drawn = [];
+    const hook = Hooks.on("renderChatMessageHTML", (message, html) => {
+      if (message?.flags?.[MODULE_ID]?.storyCard) drawn.push({ id: message.id, html });
+    });
+    let msg;
+    try {
+      msg = await showStoryCard(user, { force: true });
+      t.restore.push(() => msg && game.messages.get(msg.id)?.delete());
+      t.ok(msg, "card posted");
+      t.equal(JSON.stringify([...(msg.whisper ?? [])]), JSON.stringify([user.id]), "whispered to that player alone");
+      t.equal(user.getFlag(MODULE_ID, STORY_FLAG), seen, "the GM's own note is unchanged");
+      const onPage = () => globalThis.document.querySelector?.(`[data-message-id="${msg.id}"] .npg-story-card`);
+      await t.until(() => drawn.some(d => d.id === msg.id && d.html?.querySelector?.(".npg-story-card")) || onPage(),
+        () => `the card drawn in the chat (draws seen: ${drawn.length})`);
+    } finally {
+      Hooks.off("renderChatMessageHTML", hook);
+    }
     await msg.delete();
   });
 }
