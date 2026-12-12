@@ -8,6 +8,7 @@ import { getProfile } from "./profile.mjs";
 import { currentScene } from "./scene.mjs";
 import { buildOnHTML, getBuildOn } from "./build-on.mjs";
 import { aiPrompt, copyForAI, copyHTML } from "./ai-prompt.mjs";
+import { aiOn, askHTML, askMyAI } from "./my-ai.mjs";
 
 export const IDEAS_ID = "npg-ideas";
 const L = key => game.i18n.localize(`NPG.${key}`);
@@ -122,7 +123,7 @@ function howHTML(idea, profile) {
  * The panel's HTML for a scene (what currentScene returns) and a summary (null: no character). picked: the key of the
  * idea the player chose, to show how to do it; profile: the player's About me answers.
  */
-export function ideasHTML(scene, s, { picked = null, profile = null, buildOn = null } = {}) {
+export function ideasHTML(scene, s, { picked = null, profile = null, buildOn = null, ai: askOn = aiOn() } = {}) {
   if (!s) return `<p class="npg-empty">${esc(L("ideas.noCharacter"))}</p>`;
   const who = [s.background, s.species, s.cls, s.alignment].filter(Boolean).join(", ");
   const head = `<p class="npg-who"><strong>${esc(s.name)}</strong>${who ? `: ${esc(who)}` : ""}</p>${buildOnHTML(buildOn)}`;
@@ -138,6 +139,7 @@ export function ideasHTML(scene, s, { picked = null, profile = null, buildOn = n
   if (chosen) return [...parts, howHTML(chosen, profile)].join("");
   const items = list.map(i => `<li data-idea="${i.key}"><button type="button" class="npg-idea" data-npg-idea="${i.key}">${esc(i.text)}</button></li>`).join("");
   parts.push(`<ol class="npg-idea-list">${items}</ol>`, `<p class="npg-backstory">${esc(backstoryLine(s))}</p>`, copyHTML());
+  if (askOn) parts.push(askHTML(ai.result, ai.busy));
   return parts.join("");
 }
 
@@ -149,7 +151,20 @@ export function showFlightPlan() {
 }
 
 /** The self-test (run as GM) shows a chosen test character and scene; a player always sees their own. */
-let shown = { actor: null, scene: null, profile: null };
+let shown = { actor: null, scene: null, profile: null, ai: null };
+/** Story 8: the last answer from the player's own AI, and whether a question is on its way. */
+const ai = { result: null, busy: false };
+
+/** Ask the player's own AI the story 6 prompt and show the answer in the panel. */
+export async function askNow() {
+  if (ai.busy) return ai.result;
+  ai.busy = true;
+  await refreshIdeas();
+  try { ai.result = await askMyAI(panelPrompt()); } finally { ai.busy = false; }
+  await refreshIdeas();
+  return ai.result;
+}
+
 /** The idea the player picked, until they go back, the panel closes or reopens. */
 let picked = null;
 
@@ -172,13 +187,13 @@ export function ideasAppClass() {
     };
     async _renderHTML() {
       const actor = shown.actor ?? pickCharacter(game.user);
-      return ideasHTML(shown.scene ?? currentScene(game.user), summarize(actor), { picked, profile: shown.profile ?? getProfile(game.user), buildOn: getBuildOn() });
+      return ideasHTML(shown.scene ?? currentScene(game.user), summarize(actor), { picked, profile: shown.profile ?? getProfile(game.user), buildOn: getBuildOn(), ai: shown.ai ?? aiOn() });
     }
     _replaceHTML(result, content) { content.innerHTML = result; }
     _onFirstRender() {
       this.element?.addEventListener?.("click", ev => onPanelClick(ev.target));
     }
-    _onClose() { shown = { actor: null, scene: null, profile: null }; picked = null; }
+    _onClose() { shown = { actor: null, scene: null, profile: null, ai: null }; picked = null; ai.result = null; }
   };
   return IdeasApp;
 }
@@ -191,6 +206,7 @@ export function onPanelClick(target) {
   if (what === "back") return log().guard("ideas back", () => pickIdea(null));
   if (what === "flight-plan") return log().guard("show flight plan", showFlightPlan);
   if (what === "copy-ai") return log().guard("copy for my AI", () => copyForAI(panelPrompt()));
+  if (what === "ask-ai") return log().guard("ask my AI", askNow);
   return null;
 }
 
@@ -201,10 +217,11 @@ export function panelPrompt() {
 
 const openApp = () => foundry.applications.instances?.get?.(IDEAS_ID);
 
-/** Open the panel on the list of ideas. actor, scene and profile are for the self-test only. */
-export async function openIdeas({ actor = null, scene = null, profile = null } = {}) {
-  shown = { actor, scene, profile };
+/** Open the panel on the list of ideas. actor, scene, profile and ai are for the self-test only. */
+export async function openIdeas({ actor = null, scene = null, profile = null, ai: askOn = null } = {}) {
+  shown = { actor, scene, profile, ai: askOn };
   picked = null;
+  ai.result = null;
   const app = openApp() ?? new (ideasAppClass())();
   await app.render({ force: true });
   return app;

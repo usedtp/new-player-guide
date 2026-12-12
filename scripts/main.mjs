@@ -13,6 +13,7 @@ import { suite } from "./selftest.mjs";
 import { receiveAction, seenAction } from "./build-on.mjs";
 import { openHabits, registerTipSettings, watchFall, watchGroup, watchHabits } from "./habits.mjs";
 import { OFF_FLAG, guideOn, setGuide } from "./switch.mjs";
+import { registerAISettings } from "./my-ai.mjs";
 
 let AboutMeMenu = null;
 /**
@@ -32,6 +33,7 @@ export function aboutMeMenuClass() {
 
 Hooks.once("init", () => {
   try { registerTipSettings(); } catch (err) { log().error("tip settings", err); }
+  try { registerAISettings(); } catch (err) { log().error("my AI settings", err); }
   // Each menu on its own, so one refused registration never takes the other with it.
   const menu = (key, data) => {
     try { game.settings.registerMenu(MODULE_ID, key, data); } catch (err) { log().error(`settings menu ${key}`, err); }

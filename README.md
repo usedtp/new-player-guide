@@ -4,7 +4,7 @@ Foundry VTT v14 module for dnd5e 6.x. Helps players who are new to D&D, new to F
 
 The GM sets nothing and does nothing. Players make every choice themselves.
 
-## What it does (0.12.0)
+## What it does (0.13.0)
 - **About me:** the first time a player joins, a short window asks how much D&D they have played, how much they have used Foundry, and what they enjoy most (up to 2 of the 2024 Dungeon Master's Guide's 8 kinds of play). The guide fits its tips to these answers.
 - **About me button:** on the left of each player's screen, to change the answers any time. Also in the module's settings.
 - **Player answers:** a read-only window in the GM's module settings listing each player's answers.
@@ -15,6 +15,7 @@ The GM sets nothing and does nothing. Players make every choice themselves.
 - **Turn off:** each player can turn the guide off for themselves from its buttons, and back on in About me. Raised answers shrink the hints at once.
 - **Table habits:** a page of 14 good table habits, and private once-a-session tips for talking before fighting, taking a chance, staying with the scene, staying with the group, rolling in the open, sharing the spotlight and failing well, each switchable in the settings.
 - **Copy for my AI:** a button in the ideas panel copies a ready prompt about the player's character and scene for their own AI app. The module sends nothing.
+- **Use my own AI (optional):** off until a player turns it on in the module settings. They pick Anthropic, OpenAI, Google or any OpenAI-format service, with their own key kept in their own browser; Ask my AI shows their AI's ideas in the panel, billed to their own account.
 
 ## Working on it in Claude Code
 

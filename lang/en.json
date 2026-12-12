@@ -321,6 +321,43 @@
       "button": "Copy for my AI",
       "line": "This copies a prompt for your own AI app. It goes only to the app you paste it into; this module sends nothing.",
       "copied": "Copied. Paste it into your AI app."
+    },
+    "myai": {
+      "ai-on": {
+        "name": "Use my own AI",
+        "hint": "Off until you turn it on. Adds an Ask my AI button to the What could I do? panel. Each request goes to the provider you pick and is billed to your own account with them. Your settings and key stay in this browser only."
+      },
+      "ai-provider": {
+        "name": "My AI provider",
+        "hint": "Any service that speaks the OpenAI format covers OpenRouter and AI on your own computer, such as Ollama or LM Studio. Fill in its address below."
+      },
+      "ai-key": {
+        "name": "My AI key",
+        "hint": "Your own key from the provider. Kept in this browser only: never shared with the GM or other players, never logged. Leave empty for AI on your own computer if it needs none."
+      },
+      "ai-model": {
+        "name": "My AI model",
+        "hint": "Leave empty for the usual one: claude-haiku-5-5 for Anthropic, gpt-4o-mini for OpenAI, gemini-2.5-flash for Google. Required for an OpenAI-format service."
+      },
+      "ai-url": {
+        "name": "OpenAI-format address",
+        "hint": "Only for an OpenAI-format service, for example http://localhost:11434/v1 for Ollama or https://openrouter.ai/api/v1."
+      },
+      "provider": {
+        "anthropic": "Anthropic (Claude)",
+        "openai": "OpenAI (ChatGPT)",
+        "google": "Google (Gemini)",
+        "compatible": "Any OpenAI-format service"
+      },
+      "button": "Ask my AI",
+      "asking": "Asking your AI...",
+      "from": "Answer from {provider}. Ideas only: you choose what your character does.",
+      "error": {
+        "key": "Your AI provider refused the key. Check the key in the module settings; Copy for my AI still works.",
+        "setup": "Your AI isn't set up yet. Fill in the provider, key and model in the module settings; Copy for my AI still works.",
+        "network": "Your AI couldn't be reached. Check the address and your connection; Copy for my AI still works.",
+        "refused": "Your AI provider didn't answer this time. Try again later; Copy for my AI still works."
+      }
     }
   }
 }

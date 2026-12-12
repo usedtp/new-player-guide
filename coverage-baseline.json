@@ -9,10 +9,11 @@
   "scripts/id.mjs": 100,
   "scripts/ideas.mjs": 97,
   "scripts/main.mjs": 100,
+  "scripts/my-ai.mjs": 100,
   "scripts/profile.mjs": 100,
   "scripts/rules-data.mjs": 100,
   "scripts/scene.mjs": 100,
-  "scripts/selftest.mjs": 87,
+  "scripts/selftest.mjs": 88,
   "scripts/story-card.mjs": 100,
   "scripts/switch.mjs": 100
 }
