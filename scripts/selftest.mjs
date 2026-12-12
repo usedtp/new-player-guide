@@ -2,13 +2,16 @@
  * Live self-test, run by usedtp Logger in the GM's browser once per module version. Nothing to do by hand.
  * "about-me" (story 1) drives the real About me window as the GM's own user: the GM's saved answers are kept and
  * put back afterwards, and no other user's data is touched. Players are never asked anything during the run.
+ * "scene" (story 2) drives the real scene button and choice window, then starts a combat on a hidden test scene with
+ * a test character the GM owns, and checks the button switches to Fighting and back. Its picks are put back too.
  */
 import { MODULE_ID } from "./id.mjs";
 import { ABOUT_ME_CLASS, askAboutMe } from "./about-me.mjs";
 import { answerRows, answersHTML } from "./answers.mjs";
 import { PROFILE_FLAG, getProfile, hintStyle, shouldAsk } from "./profile.mjs";
 import { DOCK_ID, removeDock, renderDock } from "./dock.mjs";
-import { PLAY_KINDS } from "./rules-data.mjs";
+import { PLAY_KINDS, SCENES } from "./rules-data.mjs";
+import { PICK_CLASS, POINTER_FLAG, SCENE_FLAG, currentScene, getPick, handOffText } from "./scene.mjs";
 
 const WINDOW = `.${ABOUT_ME_CLASS}`;
 const field = (root, name, value) => root.querySelector(`input[name="${name}"]${value ? `[value="${value}"]` : ""}`);
@@ -24,14 +27,17 @@ async function aboutWindow(t) {
 
 export async function suite(t) {
   const user = game.user;
-  const before = user.getFlag(MODULE_ID, PROFILE_FLAG);
+  const flags = [PROFILE_FLAG, SCENE_FLAG, POINTER_FLAG];
+  const before = Object.fromEntries(flags.map(f => [f, user.getFlag(MODULE_ID, f)]));
   t.restore.push(async () => {
     removeDock();
-    for (const el of globalThis.document.querySelectorAll(WINDOW)) el.querySelector('[data-action="close"]')?.click();
-    if (before === undefined) await user.unsetFlag(MODULE_ID, PROFILE_FLAG);
-    else await user.setFlag(MODULE_ID, PROFILE_FLAG, before);
+    for (const el of globalThis.document.querySelectorAll(`${WINDOW}, .${PICK_CLASS}`)) el.querySelector('[data-action="close"]')?.click();
+    for (const f of flags) {
+      if (before[f] === undefined) await user.unsetFlag(MODULE_ID, f);
+      else await user.setFlag(MODULE_ID, f, before[f]);
+    }
   });
-  await user.unsetFlag(MODULE_ID, PROFILE_FLAG);
+  for (const f of flags) await user.unsetFlag(MODULE_ID, f);
 
   await t.feature("about-me", async () => {
     let pending = null;
@@ -103,6 +109,63 @@ export async function suite(t) {
       }
     });
   });
+
+  await t.feature("scene", () => sceneFeature(t, user));
+}
+
+/** Story 2: the scene button, the choices, combat switching to Fighting and back, and the first-time pointer. */
+async function sceneFeature(t, user) {
+  const dockEl = () => globalThis.document.getElementById(DOCK_ID);
+  const sceneButton = () => dockEl()?.querySelector('[data-npg="scene"]');
+  // The GM owns every token, so a combat already running in the world would make the GM "in combat" from the start.
+  if (currentScene(user).auto) {
+    await t.step("scene steps", () => t.notRun("a combat is running in this world; the scene steps need none running"));
+    return;
+  }
+
+  await t.step("a player new to Foundry sees a large scene button with an arrow and one sentence, the first time only", async () => {
+    await user.setFlag(MODULE_ID, PROFILE_FLAG, { dnd: "new", foundry: "new", likes: [] });
+    await user.unsetFlag(MODULE_ID, POINTER_FLAG);
+    renderDock({ preview: true });
+    t.ok(sceneButton(), "the scene button is on the page");
+    t.ok(sceneButton().getBoundingClientRect().width >= 150, `the scene button is large (width ${sceneButton().getBoundingClientRect().width}px)`);
+    t.ok(dockEl().querySelector(".npg-pointer"), "the arrow and sentence show the first time");
+    await t.until(() => user.getFlag(MODULE_ID, POINTER_FLAG) === true, "the arrow noted as shown");
+    renderDock({ preview: true });
+    t.ok(!dockEl().querySelector(".npg-pointer"), "no arrow the second time");
+  });
+
+  await t.step("the scene button opens three big choices: Talking, Exploring and Fighting", async () => {
+    await t.press(`#${DOCK_ID} [data-npg="scene"]`, { label: "scene button" });
+    const root = await t.until(() => globalThis.document.querySelector(`.${PICK_CLASS}`), "the scene choices window");
+    const actions = SCENES.map(a => root.querySelector(`button[data-action="${a}"]`));
+    t.ok(actions.every(Boolean), `choices found: ${SCENES.filter((a, i) => actions[i]).join(", ")}`);
+  });
+
+  await t.step("picking Talking keeps the optional one-line goal and the button shows it", async () => {
+    const root = globalThis.document.querySelector(`.${PICK_CLASS}`);
+    const goal = root.querySelector('input[name="goal"]');
+    t.ok(goal, "the goal box is in the window");
+    goal.value = "get past the guard";
+    await t.press(`.${PICK_CLASS} button[data-action="talking"]`, { label: "Talking" });
+    await t.until(() => getPick(user)?.type === "talking", () => `pick saved (now ${JSON.stringify(getPick(user))})`);
+    t.equal(getPick(user).goal, "get past the guard", "goal saved");
+    await t.until(() => sceneButton()?.textContent.includes("get past the guard"), () => `button shows the goal (now "${sceneButton()?.textContent.trim()}")`);
+  });
+
+  await t.step("a combat with the player's token switches to Fighting and hands over to Flight Plan; ending it goes back", async () => {
+    await t.scene();
+    const actor = await t.actor({ name: "Test Fighter", type: "character", prototypeToken: { actorLink: true } });
+    const token = await t.token(actor, { x: 200, y: 200 });
+    const combat = await t.combat([token]);
+    await t.until(() => currentScene(user).type === "fighting", () => `scene is Fighting (now ${JSON.stringify(currentScene(user))})`);
+    await t.until(() => sceneButton()?.textContent.includes(handOffText({ short: true })), () => `button hands over (now "${sceneButton()?.textContent.trim()}")`);
+    if (game.modules.get("flight-plan")?.active) t.ok(handOffText().includes("Flight Plan"), "the hand-off names Flight Plan's bar");
+    await combat.delete();
+    await t.until(() => currentScene(user).type === "talking", () => `back to Talking (now ${JSON.stringify(currentScene(user))})`);
+    await t.until(() => sceneButton()?.textContent.includes("get past the guard"), "the button shows the goal again");
+  });
+  removeDock();
 }
 
 /** usedtp Logger dry run of a branch: this copy's suite. */

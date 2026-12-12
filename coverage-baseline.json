@@ -7,5 +7,6 @@
   "scripts/main.mjs": 100,
   "scripts/profile.mjs": 100,
   "scripts/rules-data.mjs": 100,
-  "scripts/selftest.mjs": 15
+  "scripts/scene.mjs": 100,
+  "scripts/selftest.mjs": 65
 }

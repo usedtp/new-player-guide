@@ -17,3 +17,12 @@ export const MAX_PLAY_KINDS = 2;
  * they want to be." A player who picks it gets light hints that never push them to act.
  */
 export const LIGHT_HINTS_FOR = "socializing";
+
+/**
+ * The three kinds of scene a player picks from. PHB 2024, chapter 1, "Rhythm of Play": "The three main pillars of
+ * D&D play are social interaction, exploration, and combat." Shown to players as Talking, Exploring and Fighting.
+ */
+export const SCENES = ["talking", "exploring", "fighting"];
+
+/** A Talking scene's goal is one short line, like "get past the guard". */
+export const GOAL_MAX = 100;

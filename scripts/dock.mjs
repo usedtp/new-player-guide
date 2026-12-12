@@ -1,15 +1,24 @@
 // The guide's buttons on a player's screen. Players only: the GM sets nothing and sees no dock.
-// Release 0.1.0 has one button, About me; the scene button joins it in story 2.
+// A large scene button (story 2) that shows the current scene and opens the three choices, and About me (story 1).
 import { log } from "./diag.mjs";
+import { MODULE_ID } from "./id.mjs";
 import { askAboutMe } from "./about-me.mjs";
+import { POINTER_FLAG, SCENE_ICONS, currentScene, handOffText, pickScene, pointerDue } from "./scene.mjs";
 
 export const DOCK_ID = "npg-dock";
 const L = key => game.i18n.localize(`NPG.${key}`);
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 
-/** The dock's inner HTML. */
-export function dockHTML() {
-  return `<button type="button" class="npg-about" data-npg="about" title="${esc(L("dock.aboutHint"))}">
+/** The dock's inner HTML. scene: what currentScene returns; pointer: show the first-time arrow and sentence. */
+export function dockHTML({ scene = { type: null, goal: "", auto: false }, pointer = false } = {}) {
+  const type = scene?.type;
+  const label = type ? L(`scene.${type}.name`) : L("scene.none");
+  const sub = scene?.auto ? handOffText({ short: true }) : (type === "talking" && scene.goal ? scene.goal : L("dock.sceneHint"));
+  const arrow = pointer ? `<div class="npg-pointer" data-npg="pointer"><i class="fa-solid fa-arrow-up"></i><span>${esc(L("dock.pointer"))}</span></div>` : "";
+  return `<button type="button" class="npg-scene${type ? ` npg-scene-${type}` : " npg-scene-none"}" data-npg="scene" title="${esc(L("dock.sceneTitle"))}">
+      <i class="${type ? SCENE_ICONS[type] : "fa-solid fa-signs-post"}"></i>
+      <span class="npg-scene-text"><strong>${esc(label)}</strong><small>${esc(sub)}</small></span></button>${arrow}
+    <button type="button" class="npg-about" data-npg="about" title="${esc(L("dock.aboutHint"))}">
       <i class="fa-solid fa-user-pen"></i><span>${esc(L("dock.about"))}</span></button>`;
 }
 
@@ -18,12 +27,21 @@ export function showsDock(user = game.user, { preview = false } = {}) {
   return preview || (!!user && !user.isGM);
 }
 
-/** Draw or redraw the dock. Returns the element, or null when this user gets none or there is no page. */
-export function renderDock({ preview = false } = {}) {
+let wasFighting = null;
+/** A preview dock (the self-test, as GM) stays a preview when combat redraws it, until removeDock. */
+let previewing = false;
+
+/**
+ * Draw or redraw the dock. Returns the element, or null when this user gets none or there is no page.
+ * When combat just made the scene Fighting, the player is told once that Flight Plan's bar takes over.
+ */
+export function renderDock({ preview = previewing } = {}) {
+  previewing = preview;
+  const user = game.user;
   const doc = globalThis.document;
   if (!doc?.body) return null;
   let el = doc.getElementById(DOCK_ID);
-  if (!showsDock(game.user, { preview })) { el?.remove(); return null; }
+  if (!showsDock(user, { preview })) { el?.remove(); return null; }
   if (!el) {
     el = doc.createElement("div");
     el.id = DOCK_ID;
@@ -31,14 +49,22 @@ export function renderDock({ preview = false } = {}) {
     el.addEventListener("click", ev => {
       const what = ev.target?.closest?.("[data-npg]")?.dataset?.npg;
       if (what === "about") log().guard("about me button", () => askAboutMe(game.user));
+      if (what === "scene") log().guard("scene button", async () => { await pickScene(game.user); renderDock(); });
     });
     doc.body.appendChild(el);
   }
-  el.innerHTML = dockHTML();
+  const scene = currentScene(user);
+  const pointer = !scene.auto && pointerDue(user);
+  el.innerHTML = dockHTML({ scene, pointer });
+  if (pointer) log().guard("pointer shown", () => user.setFlag(MODULE_ID, POINTER_FLAG, true));
+  if (scene.auto && wasFighting !== true) ui.notifications.info(handOffText());
+  wasFighting = scene.auto;
   return el;
 }
 
 /** Take the dock off the page. */
 export function removeDock() {
   globalThis.document?.getElementById?.(DOCK_ID)?.remove();
+  wasFighting = null;
+  previewing = false;
 }

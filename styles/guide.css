@@ -26,3 +26,21 @@
 .npg-about-me .npg-choice { display: flex; align-items: center; gap: 4px; min-width: 140px; }
 .npg-player-answers table.npg-answers { width: 100%; }
 .npg-player-answers .npg-not-yet { font-style: italic; opacity: 0.8; }
+#npg-dock button.npg-scene {
+  min-width: 210px;
+  padding: 10px 14px;
+  font-size: var(--font-size-18, 18px);
+  border-width: 2px;
+}
+#npg-dock button.npg-scene i { font-size: 26px; }
+#npg-dock .npg-scene-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+#npg-dock .npg-scene-text small { font-size: var(--font-size-12, 12px); opacity: 0.85; max-width: 260px; white-space: normal; }
+#npg-dock button.npg-scene-none { animation: npg-glow 1.6s ease-in-out infinite alternate; }
+#npg-dock button.npg-scene-fighting { border-color: #d0453b; }
+#npg-dock .npg-pointer {
+  display: flex; align-items: center; gap: 6px; max-width: 260px; padding: 6px 8px;
+  background: #ffd75e; color: #1a1a1a; border-radius: 6px; font-size: var(--font-size-14, 14px);
+}
+@keyframes npg-glow { from { box-shadow: 0 0 4px #c9a227; } to { box-shadow: 0 0 14px #ffd75e; } }
+.npg-scene-pick .form-footer button { font-size: var(--font-size-18, 18px); padding: 14px 8px; }
+.npg-scene-pick .npg-goal input { width: 100%; margin-top: 4px; }

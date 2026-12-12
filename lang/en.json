@@ -1,15 +1,43 @@
 {
   "NPG": {
-    "exp": { "new": "New to it", "some": "Played a bit", "lots": "Played lots" },
+    "exp": {
+      "new": "New to it",
+      "some": "Played a bit",
+      "lots": "Played lots"
+    },
     "kind": {
-      "acting": { "name": "Acting", "hint": "Speaking and acting as your character, using their voice and personality." },
-      "exploring": { "name": "Exploring", "hint": "Seeing what's around the next corner, finding clues and treasure." },
-      "fighting": { "name": "Fighting", "hint": "Battling villains and monsters." },
-      "instigating": { "name": "Making things happen", "hint": "Pushing the story forward, even if it's risky." },
-      "optimizing": { "name": "Optimizing", "hint": "Building your character to be the best they can be." },
-      "problem-solving": { "name": "Problem-solving", "hint": "Puzzles, plans and working out what people really want." },
-      "socializing": { "name": "Socializing", "hint": "Mostly here to spend time with friends. No pressure." },
-      "storytelling": { "name": "Storytelling", "hint": "Adding to the story and seeing your character's part in it." }
+      "acting": {
+        "name": "Acting",
+        "hint": "Speaking and acting as your character, using their voice and personality."
+      },
+      "exploring": {
+        "name": "Exploring",
+        "hint": "Seeing what's around the next corner, finding clues and treasure."
+      },
+      "fighting": {
+        "name": "Fighting",
+        "hint": "Battling villains and monsters."
+      },
+      "instigating": {
+        "name": "Making things happen",
+        "hint": "Pushing the story forward, even if it's risky."
+      },
+      "optimizing": {
+        "name": "Optimizing",
+        "hint": "Building your character to be the best they can be."
+      },
+      "problem-solving": {
+        "name": "Problem-solving",
+        "hint": "Puzzles, plans and working out what people really want."
+      },
+      "socializing": {
+        "name": "Socializing",
+        "hint": "Mostly here to spend time with friends. No pressure."
+      },
+      "storytelling": {
+        "name": "Storytelling",
+        "hint": "Adding to the story and seeing your character's part in it."
+      }
     },
     "about": {
       "title": "About me",
@@ -26,11 +54,22 @@
     },
     "dock": {
       "about": "About me",
-      "aboutHint": "Change your answers about how much you've played and what you enjoy."
+      "aboutHint": "Change your answers about how much you've played and what you enjoy.",
+      "sceneTitle": "Pick what's happening: Talking, Exploring or Fighting",
+      "sceneHint": "Press to pick what's happening",
+      "pointer": "Not sure what to do? Press this to pick what's happening in the scene."
     },
     "menu": {
-      "aboutMe": { "name": "About me", "label": "About me", "hint": "Your answers about how much you've played and what you enjoy." },
-      "answers": { "name": "Player answers", "label": "Player answers", "hint": "See what each player answered about their experience and what they enjoy. Read only." }
+      "aboutMe": {
+        "name": "About me",
+        "label": "About me",
+        "hint": "Your answers about how much you've played and what you enjoy."
+      },
+      "answers": {
+        "name": "Player answers",
+        "label": "Player answers",
+        "hint": "See what each player answered about their experience and what they enjoy. Read only."
+      }
     },
     "answers": {
       "title": "Player answers",
@@ -42,6 +81,26 @@
       "none": "Nothing picked",
       "notYet": "Not answered yet",
       "noPlayers": "No player accounts in this world yet."
+    },
+    "scene": {
+      "title": "What's happening?",
+      "intro": "Pick what your character is doing right now. It changes the ideas the guide gives you. You can change it any time.",
+      "goal": "Talking? What does your character want from it? (optional)",
+      "goalExample": "get past the guard",
+      "none": "Pick a scene",
+      "talking": {
+        "name": "Talking"
+      },
+      "exploring": {
+        "name": "Exploring"
+      },
+      "fighting": {
+        "name": "Fighting"
+      },
+      "handOff": "Fighting: Flight Plan's bar at the bottom of your screen shows what your character can do on their turn.",
+      "handOffNoPlan": "Fighting: on your turn, tell the GM what your character does.",
+      "short": "Use Flight Plan's bar at the bottom of your screen",
+      "shortNoPlan": "On your turn, tell the GM what your character does"
     }
   }
 }
