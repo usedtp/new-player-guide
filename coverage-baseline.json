@@ -4,13 +4,14 @@
   "scripts/build-on.mjs": 100,
   "scripts/diag.mjs": 72,
   "scripts/dock.mjs": 100,
+  "scripts/habits.mjs": 88,
   "scripts/id.mjs": 100,
   "scripts/ideas.mjs": 97,
   "scripts/main.mjs": 100,
   "scripts/profile.mjs": 100,
   "scripts/rules-data.mjs": 100,
   "scripts/scene.mjs": 100,
-  "scripts/selftest.mjs": 85,
+  "scripts/selftest.mjs": 86,
   "scripts/story-card.mjs": 100,
   "scripts/switch.mjs": 100
 }

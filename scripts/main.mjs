@@ -10,7 +10,8 @@ import { currentScene, getPick, pickScene } from "./scene.mjs";
 import { ideaList, openIdeas, refreshIdeas, summarize } from "./ideas.mjs";
 import { showStoryCard } from "./story-card.mjs";
 import { suite } from "./selftest.mjs";
-import { receiveAction } from "./build-on.mjs";
+import { receiveAction, seenAction } from "./build-on.mjs";
+import { openHabits, registerTipSettings, watchFall, watchHabits } from "./habits.mjs";
 import { OFF_FLAG, guideOn, setGuide } from "./switch.mjs";
 
 let AboutMeMenu = null;
@@ -30,6 +31,7 @@ export function aboutMeMenuClass() {
 }
 
 Hooks.once("init", () => {
+  try { registerTipSettings(); } catch (err) { log().error("tip settings", err); }
   // Each menu on its own, so one refused registration never takes the other with it.
   const menu = (key, data) => {
     try { game.settings.registerMenu(MODULE_ID, key, data); } catch (err) { log().error(`settings menu ${key}`, err); }
@@ -55,7 +57,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => log().guard("ready", async () => {
   log().info("ready", { gm: game.user.isGM });
   game.modules.get(MODULE_ID).api = {
-    askAboutMe, getProfile, guideOn, setGuide, hintStyle, answerRows, pickScene, getPick, currentScene, openIdeas, ideaList, summarize,
+    askAboutMe, getProfile, guideOn, setGuide, openHabits, hintStyle, answerRows, pickScene, getPick, currentScene, openIdeas, ideaList, summarize,
     showDock: options => renderDock(options), removeDock
   };
   try {
@@ -99,8 +101,12 @@ for (const hook of ["createCombat", "updateCombat", "deleteCombat", "createComba
 
 // Another player's character acted out of combat: this player's panel shows one Build on it idea (story 9).
 Hooks.on("createChatMessage", message => log().guard("build on it", async () => {
+  watchHabits(message, seenAction(message));
   if (await receiveAction(message)) refreshIdeas();
 }));
+
+// The player's own character fell to 0 Hit Points: a private tip about failing well (story 10).
+Hooks.on("updateActor", (actor, changes) => log().guard("habit fall", () => watchFall(actor, changes)));
 
 // The sheet changed (a backstory added, a score raised): an open ideas panel follows.
 for (const hook of ["updateActor", "createItem", "deleteItem", "updateItem"]) Hooks.on(hook, () => log().guard("ideas refresh", refreshIdeas));

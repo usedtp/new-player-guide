@@ -71,3 +71,7 @@
 
 /* Story 7: the Turn off button. */
 .npg-dock .npg-off { opacity: 0.75; font-size: 0.9em; }
+
+/* Story 10: Good table habits. */
+.npg-habits .npg-habit-list { padding-left: 1.4em; }
+.npg-habits .npg-habit-list li { margin: 0 0 6px; line-height: 1.35; }

@@ -14,6 +14,7 @@
  * Build on it idea in the real panel, the 3-in-a-row stop and the Yes, and / No, but card.
  * "switch-off" (story 7) turns the guide off with the dock's real Turn off button and back on in the real About me
  * window, and raises the GM's own answers with the ideas panel open. The GM's own answers and switch are put back.
+ * "habits" (story 10) opens the real Good table habits page from the dock and checks the tip rules and settings.
  */
 import { MODULE_ID } from "./id.mjs";
 import { ABOUT_ME_CLASS, askAboutMe } from "./about-me.mjs";
@@ -23,6 +24,8 @@ import { DOCK_ID, removeDock, renderDock } from "./dock.mjs";
 import { PLAY_KINDS, SCENES } from "./rules-data.mjs";
 import { IDEAS_ID, openIdeas, pickIdea } from "./ideas.mjs";
 import { OFF_FLAG, guideOn, setGuide } from "./switch.mjs";
+import { HABITS_CLASS, NUDGES, droppedToZero, habitIn, tipAllowed } from "./habits.mjs";
+import { HABITS, SPOTLIGHT_RUN } from "./rules-data.mjs";
 import { actionKind, actorInCombat, buildOnIdea, nextStreak, receiveAction, setBuildOn, showYesAndCard, yesAndDue } from "./build-on.mjs";
 import { STORY_FLAG, cardDue, showStoryCard, storyCardDue, storyCardHTML } from "./story-card.mjs";
 import { PICK_CLASS, POINTER_FLAG, SCENE_FLAG, countOnlyCombats, currentScene, getPick, handOffText } from "./scene.mjs";
@@ -134,6 +137,7 @@ export async function suite(t) {
   await t.feature("story-card", () => storyCardFeature(t, user));
   await t.feature("build-on", () => buildOnFeature(t, user));
   await t.feature("switch-off", () => switchFeature(t, user));
+  await t.feature("habits", () => habitsFeature(t));
 }
 
 /** Story 3: the ideas panel, written from a test character's sheet, for each scene. */
@@ -465,6 +469,39 @@ async function switchFeature(t, user) {
     await t.until(() => panel() && !step("click"), "where to click gone after Foundry: lots");
     t.ok(count() < before, `fewer how-to steps (${before} before, ${count()} now)`);
     await foundry.applications.instances?.get?.(IDEAS_ID)?.close?.();
+  });
+}
+
+/** Story 10: "Coach away from bad habits". */
+async function habitsFeature(t) {
+  await t.step("the dock's Table habits button opens a page of all 14 habits, each with what to try", async () => {
+    renderDock({ preview: true });
+    await t.press(`#${DOCK_ID} [data-npg="habits"]`, { label: "Table habits" });
+    const page = await t.until(() => globalThis.document.querySelector(`.${HABITS_CLASS}`), "the Good table habits page");
+    const rows = [...page.querySelectorAll("[data-habit]")];
+    t.equal(rows.length, HABITS.length, "every habit listed");
+    t.ok(rows.every(r => !/NPG\.habit/.test(r.textContent)), "each has its words");
+    await t.press(`.${HABITS_CLASS} button[data-action="ok"]`, { label: "Close" });
+    removeDock();
+  });
+
+  await t.step("tips for hidden dice, the spotlight and failing well: once a session, each with a switch, fewer for socializers", async () => {
+    t.equal(habitIn({ mine: true, rolled: true, hidden: true }, 0).habit, "hiddenDice", "own private roll");
+    t.equal(habitIn({ mine: false, rolled: true, hidden: true }, 0).habit, null, "someone else's private roll");
+    t.equal(habitIn({ mine: true, act: true }, SPOTLIGHT_RUN - 1).habit, "spotlight", `the ${SPOTLIGHT_RUN}th act in a row`);
+    t.equal(habitIn({ mine: false, act: true }, SPOTLIGHT_RUN - 1).run, 0, "another player's act starts the count again");
+    t.ok(droppedToZero({ system: { attributes: { hp: { value: 0 } } } }), "a fall to 0 Hit Points");
+    t.ok(!tipAllowed("hiddenDice", { shown: ["hiddenDice"] }), "once per habit per session");
+    t.ok(!tipAllowed("spotlight", { on: false }), "a switched-off tip");
+    t.ok(!tipAllowed("spotlight", { shown: ["soreLoser"], light: true }), "a socializer gets at most one");
+    for (const key of NUDGES) {
+      const s = game.settings.settings.get(`${MODULE_ID}.tip-${key}`);
+      t.ok(s?.config && s.scope === "client", `the ${key} tip has its own switch, set by each player`);
+    }
+  });
+
+  await t.step("the first-session card points to Table habits for the habits the module cannot see", async () => {
+    t.ok(/Table habits/.test(storyCardHTML()), "the card line");
   });
 }
 
