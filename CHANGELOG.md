@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+- New "Build on it" idea (story 9, "Yes, and"). When another player's character does something out of combat (says something in character, makes an ability check or skill check, or uses an item or spell), the What could I do? panel shows one idea at the top for building on it: answer them in character for a chat line, the Help action (Advantage on their next try) for a check, or a detail that fits for an item or spell.
+- Every Build on it idea starts "Yes, and" and accepts what the other player did. None questions, corrects or undoes it.
+- After 3 in a row from the same player, the ideas stop until someone else acts, so a player is never just following one person. Acts in combat, the GM's own messages and monsters don't count. A GM never gets ideas.
+- A player who said they are new to D&D gets one chat card, seen only by them, the first time: "Yes, and: accept what the other players add to the story, then build on it. No, but: if your character disagrees, offer another way forward instead of just saying no." (DMG 2024, chapter 2.)
+- Live self-test: new "build-on" part with 5 steps, including real dnd5e checks and the 2024 Light spell on a test character, whispered to the GM and deleted after.
+
 ## 0.5.1
 - Self-test fix, nothing changes for players: the step that checks the "It's a story, not a win" card shows in the player's chat timed out in a live run. It looked inside only the first chat log on the page, and Foundry can draw a new message somewhere else (the pop-up beside the sidebar). The step now waits for Foundry to draw the card wherever it shows it. The card itself was posted and whispered correctly in that run.
 

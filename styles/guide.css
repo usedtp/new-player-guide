@@ -63,3 +63,8 @@
 /* Story 5: the story card in chat. */
 .npg-story-card h3 { margin: 0 0 4px; }
 .npg-story-card ol { margin: 4px 0; padding-left: 1.4em; }
+
+/* Story 9: Build on it, and the Yes, and card. */
+.npg-ideas .npg-build-on { margin: 6px 0; padding: 6px 8px; border-left: 3px solid currentColor; background: rgba(255, 255, 255, 0.06); }
+.npg-ideas .npg-build-on p { margin: 0 0 4px; }
+.npg-yes-and-card h3 { margin: 0 0 4px; }

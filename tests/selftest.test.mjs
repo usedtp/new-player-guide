@@ -24,6 +24,8 @@ function fakeKit() {
     async until(fn, m) { const v = await fn(); if (!v) throw new Error(`timed out: ${typeof m === "function" ? m() : m}`); return v; },
     async press(sel) { throw new Error(`no page to press ${sel}`); },
     async scene() { throw new Error("no canvas"); },
+    async actor(data) { return env.actor({ ...data, owners: [] }); },
+    async items() { return []; },
     notRun(reason) { const err = new Error(`not run: ${reason}`); err.notRun = true; throw err; }
   };
 }
@@ -35,11 +37,12 @@ test("the self-test covers every acceptance criterion of stories 1, 2 and 3 and 
   const t = fakeKit();
   await suite(t);
   for (const fn of t.restore.reverse()) await fn();
-  assert.deepEqual([...new Set(t.steps.map(s => s.feature))], ["about-me", "scene", "ideas", "story-card"]);
+  assert.deepEqual([...new Set(t.steps.map(s => s.feature))], ["about-me", "scene", "ideas", "story-card", "build-on"]);
   assert.equal(t.steps.filter(s => s.feature === "about-me").length, 6);
   assert.equal(t.steps.filter(s => s.feature === "scene").length, 4);
   assert.equal(t.steps.filter(s => s.feature === "ideas").length, 10);
   assert.equal(t.steps.filter(s => s.feature === "story-card").length, 4);
+  assert.equal(t.steps.filter(s => s.feature === "build-on").length, 5);
   assert.deepEqual(t.steps.filter(s => s.feature === "story-card" && !s.pass).map(s => `${s.name}: ${s.error}`), [], "story card steps pass on the mock");
   assert.equal(game.messages.contents.filter(m => m.flags?.[MODULE]?.storyCard).length, 0, "the test card is deleted");
   assert.ok(t.steps.find(s => /socializing/.test(s.name)).pass, "the pure hint rule passes on the mock");
@@ -85,7 +88,8 @@ test("the ideas part passes end to end on the mock: panel per scene, the test ch
   const items = () => [...html.matchAll(/<li data-(idea|step)="(\w+)">(.*?)<\/li>/gs)].map(m => ({ dataset: { [m[1]]: m[2] }, textContent: plain(m[3]), kind: m[1] }));
   const panel = {
     get textContent() { return plain(html); },
-    querySelectorAll: sel => (sel.includes("li") ? items().filter(i => i.kind === (sel.includes("npg-how") ? "step" : "idea")) : []),
+    querySelectorAll: sel => (sel.includes("li") ? items().filter(i => i.kind === (sel.includes("npg-how") ? "step" : "idea"))
+      : sel === ".npg-build-on" ? [...html.matchAll(/class="npg-build-on"/g)] : []),
     querySelector: sel => (sel.includes("li") ? panel.querySelectorAll(sel)[0] : sel.includes("flight-plan") ? (/data-npg="flight-plan"/.test(html) ? {} : null) : null)
   };
   // KIT-GAP: the kit's ApplicationV2 draws nothing; here a render keeps the panel's HTML and registers the window.
@@ -103,7 +107,11 @@ test("the ideas part passes end to end on the mock: panel per scene, the test ch
     if (/data-npg="ideas"/.test(sel)) return openIdeas();
     throw new Error(`no page to press ${sel}`);
   };
-  t.actor = async data => env.actor(data);
+  // dnd5e's rolls, as the messages they post (type "skill" for a skill check, as dnd5e 6 does for its roll types).
+  t.actor = async data => Object.assign(env.actor(data), {
+    async rollAbilityCheck() { return ChatMessage.create({ type: "check", speaker: { actor: this.id } }); },
+    async rollSkill() { return ChatMessage.create({ type: "skill", speaker: { actor: this.id } }); }
+  });
   try {
     await suite(t);
     for (const fn of t.restore.reverse()) await fn();
@@ -112,6 +120,7 @@ test("the ideas part passes end to end on the mock: panel per scene, the test ch
     document.getElementById = getById;
   }
   const ideas = t.steps.filter(s => s.feature === "ideas");
+  assert.deepEqual(t.steps.filter(s => s.feature === "build-on" && !s.pass).map(s => `${s.name}: ${s.error}`), [], "build-on passes with a panel and dnd5e's rolls");
   assert.equal(ideas.length, 10);
   assert.deepEqual(ideas.filter(s => !s.pass).map(s => `${s.name}: ${s.error}`), []);
 });
@@ -146,4 +155,15 @@ test("the story card step fails when Foundry never draws the card, so a pass mea
   } finally {
     drawing = env.drawChat();
   }
+});
+
+test("the build-on part runs on the mock: the rules, the 3-in-a-row stop and the real Yes, and card pass; the GM gets no idea", async () => {
+  const t = fakeKit();
+  await suite(t);
+  for (const fn of t.restore.reverse()) await fn();
+  const steps = t.steps.filter(s => s.feature === "build-on");
+  const failed = steps.filter(s => !s.pass).map(s => s.name);
+  for (const name of failed) assert.match(name, /real dnd5e messages|in the panel/, `only the live-only steps may fail on the mock: ${name}`);
+  assert.equal(game.messages.contents.filter(m => m.flags?.[MODULE]?.yesAndCard).length, 0, "the test card is deleted");
+  assert.equal((await import("../scripts/build-on.mjs")).getBuildOn(), null, "nothing left to build on");
 });

@@ -94,3 +94,12 @@ export const SKILL_KEY = { insight: "ins", perception: "prc", persuasion: "per",
  * where "the DM might ask the player to roll a die". The card's three lines follow these steps in order.
  */
 export const PLAY_LOOP = ["describe", "you", "result"];
+
+/**
+ * "Yes, and" (story 9). DMG 2024 chapter 2: "Yes, and...": take what the others give and build on it; "No, but...":
+ * offer an alternative instead of a flat no. A Build on it idea follows the other character's act: a chat line gets
+ * an in-character reaction, a check gets the Help action (PHB 2024 Rules Glossary: Advantage on an ally's next check),
+ * an item or spell gets a detail that fits. After BUILD_ON_MAX in a row from one player it stops until someone else acts.
+ */
+export const BUILD_ON_MAX = 3;
+export const BUILD_ON_BY_KIND = { chat: "react", check: "help", item: "detail", spell: "detail" };
