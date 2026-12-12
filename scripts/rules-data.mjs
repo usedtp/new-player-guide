@@ -51,17 +51,17 @@ export const PERSONALITY_WORDS = {
  */
 export const IDEAS = {
   talking: [
-    { key: "learn", ability: "wis", action: "search" },
-    { key: "trust", ability: "cha", action: "influence" },
-    { key: "persuade", ability: "cha", action: "influence" },
-    { key: "mislead", ability: "cha", action: "influence" },
-    { key: "watch", ability: "wis", action: "search" }
+    { key: "learn", ability: "wis", action: "search", check: "insight" },
+    { key: "trust", ability: "cha", action: "influence", check: "persuasion" },
+    { key: "persuade", ability: "cha", action: "influence", check: "persuasion" },
+    { key: "mislead", ability: "cha", action: "influence", check: "deception" },
+    { key: "watch", ability: "wis", action: "search", check: "insight" }
   ],
   exploring: [
-    { key: "look", ability: "wis", action: "search" },
-    { key: "study", ability: "int", action: "study" },
-    { key: "use", ability: "dex", action: "utilize" },
-    { key: "help", ability: null, action: "help" }
+    { key: "look", ability: "wis", action: "search", check: "perception" },
+    { key: "study", ability: "int", action: "study", check: "investigation" },
+    { key: "use", ability: "dex", action: "utilize", check: null },
+    { key: "help", ability: null, action: "help", check: null }
   ],
   fighting: [
     { key: "protect", ability: "con", action: null },
@@ -73,3 +73,17 @@ export const IDEAS = {
 
 /** The backstory line quotes at most this many characters of the sheet's backstory. */
 export const BACKSTORY_QUOTE_MAX = 140;
+
+/**
+ * How an idea is done (story 4): the 2024 action, then the check it usually needs. PHB 2024 Rules Glossary:
+ * Influence [Action] (no check if the creature is willing or unwilling; a check if hesitant, Influence Checks table:
+ * Charisma (Deception), (Persuasion) and others), Search [Action] (a Wisdom check; Search table: Insight for a
+ * creature's state of mind, Perception for a concealed creature or object), Study [Action] (an Intelligence check;
+ * Investigation among the Areas of Knowledge), Utilize [Action] (an object that needs an action to work), Help [Action]
+ * (an ally gets Advantage on their next check with a skill you choose). The check names are the skill keys of the
+ * dnd5e sheet; the ability of each is in SKILL_ABILITY.
+ */
+export const ACTIONS = ["influence", "search", "study", "utilize", "help"];
+export const SKILL_ABILITY = { insight: "wis", perception: "wis", persuasion: "cha", deception: "cha", investigation: "int" };
+/** dnd5e's own skill keys, used to find the skill on the sheet. */
+export const SKILL_KEY = { insight: "ins", perception: "prc", persuasion: "per", deception: "dec", investigation: "inv" };

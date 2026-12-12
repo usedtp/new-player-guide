@@ -145,6 +145,50 @@
         "cls": "You're {a} {who}.",
         "goodLie": "As a {alignment} character, a lie may not come easily."
       }
+    },
+    "skill": {
+      "insight": "Insight",
+      "perception": "Perception",
+      "persuasion": "Persuasion",
+      "deception": "Deception",
+      "investigation": "Investigation"
+    },
+    "action": {
+      "influence": {
+        "name": "Influence",
+        "rule": "This is the Influence action: you try to change how someone feels about what you want. If they are already willing, or flatly unwilling, the DM decides with no roll; if they are unsure, you make a check."
+      },
+      "search": {
+        "name": "Search",
+        "rule": "This is the Search action: a Wisdom check to notice something that isn't obvious."
+      },
+      "study": {
+        "name": "Study",
+        "rule": "This is the Study action: an Intelligence check to work out or remember something about a clue, a book or a strange thing."
+      },
+      "utilize": {
+        "name": "Utilize",
+        "rule": "This is the Utilize action: you work something that takes an action, like a lever, a door or a rope."
+      },
+      "help": {
+        "name": "Help",
+        "rule": "This is the Help action: pick one of your skills, and a friend near enough has Advantage on their next check with it (roll twice, use the higher), until the start of your next turn."
+      }
+    },
+    "how": {
+      "title": "How to do it:",
+      "checkName": "{ability} ({skill})",
+      "short": "{action}: {check}.",
+      "check": "It usually needs a {check} check. The DM decides if you roll.",
+      "noCheck": {
+        "utilize": "Usually no roll. The DM may ask for one if it is hard.",
+        "help": "No roll for you. Your friend rolls, with Advantage."
+      },
+      "click": "When the DM asks for the roll: open your character sheet (double-click your token) and click {skill} in the Skills list.",
+      "clickNone": "Nothing to click: just say it.",
+      "fight": "On your turn, Flight Plan's bar at the bottom of the screen shows the moves and actions for this.",
+      "tell": "Tell the GM what your character does.",
+      "back": "Back to ideas"
     }
   }
 }

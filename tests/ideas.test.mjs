@@ -151,3 +151,64 @@ test("an open panel is redrawn when the sheet changes, and the self-test's chose
   app._onClose();
   assert.doesNotMatch(await app._renderHTML(), /Chosen/);
 });
+
+// Story 4: how do I do it?
+const NEW = { dnd: "new", foundry: "new", likes: [] };
+const idea = (type, key) => ideas.ideaList(type, ideas.summarize(sage())).find(i => i.key === key);
+
+test("picking an idea narrows flight-plan style: the 2024 action, the usual check, where to click, then Tell the GM", () => {
+  const steps = ideas.howSteps(idea("talking", "persuade"), NEW);
+  assert.deepEqual(steps.map(s => s.step), ["rule", "check", "click", "tell"]);
+  assert.match(steps[0].text, /Influence action/);
+  assert.match(steps[1].text, /Charisma \(Persuasion\)/);
+  assert.match(steps[2].text, /click Persuasion in the Skills list/);
+  assert.equal(steps.at(-1).text, "Tell the GM what your character does.");
+  assert.match(ideas.howSteps(idea("talking", "learn"), NEW)[1].text, /Wisdom \(Insight\)/);
+  assert.match(ideas.howSteps(idea("exploring", "look"), NEW)[1].text, /Wisdom \(Perception\)/);
+  assert.match(ideas.howSteps(idea("talking", "mislead"), NEW)[1].text, /Charisma \(Deception\)/);
+});
+
+test("Foundry experience lots hides the where-to-click step; D&D experience lots makes the rules one line", () => {
+  assert.deepEqual(ideas.howSteps(idea("exploring", "study"), { ...NEW, foundry: "lots" }).map(s => s.step), ["rule", "check", "tell"]);
+  const pro = ideas.howSteps(idea("exploring", "study"), { dnd: "lots", foundry: "lots", likes: [] });
+  assert.deepEqual(pro.map(s => s.text), ["Study: Intelligence (Investigation).", "Tell the GM what your character does."]);
+  assert.deepEqual(ideas.howSteps(idea("exploring", "help"), { dnd: "lots", foundry: "new", likes: [] }).map(s => s.step), ["rule", "click", "tell"]);
+});
+
+test("ideas with no usual check say so; a fighting idea points to Flight Plan's bar; every one ends with Tell the GM", () => {
+  assert.match(ideas.howSteps(idea("exploring", "use"), NEW)[1].text, /Usually no roll/);
+  assert.match(ideas.howSteps(idea("exploring", "help"), NEW)[1].text, /Your friend rolls, with Advantage/);
+  const fight = ideas.howSteps(idea("fighting", "protect"), NEW);
+  assert.deepEqual(fight.map(s => s.step), ["rule", "tell"]);
+  assert.match(fight[0].text, /Flight Plan's bar/);
+  for (const type of ["talking", "exploring", "fighting"]) {
+    for (const i of ideas.ideaList(type, ideas.summarize(sage()))) assert.equal(ideas.howSteps(i, NEW).at(-1).step, "tell");
+  }
+});
+
+test("clicking an idea shows how, Back returns to the list, and the guide never rolls or posts anything", async () => {
+  const actor = sage();
+  const messages = game.messages.size;
+  let html = "";
+  const App = ideas.ideasAppClass();
+  const render = App.prototype.render;
+  foundry.applications.instances = new Map();
+  App.prototype.render = async function (o) { html = await this._renderHTML(); foundry.applications.instances.set(ideas.IDEAS_ID, this); return render.call(this, o); };
+  try {
+    await ideas.openIdeas({ actor, scene: S("exploring"), profile: NEW });
+    assert.match(html, /data-npg-idea="study"/);
+    await ideas.onPanelClick({ closest: s => (s === "[data-npg-idea]" ? { dataset: { npgIdea: "study" } } : null) });
+    await env.settle();
+    assert.match(html, /How to do it:/);
+    assert.match(html, /data-step="tell"/);
+    assert.doesNotMatch(html, /data-npg-idea=/, "the list is replaced by the steps");
+    await ideas.onPanelClick({ closest: s => (s === "[data-npg]" ? { dataset: { npg: "back" } } : null) });
+    await env.settle();
+    assert.match(html, /data-npg-idea="study"/, "Back shows the ideas again");
+    assert.equal(ideas.onPanelClick({ closest: () => null }), null, "a click elsewhere does nothing");
+  } finally {
+    App.prototype.render = render;
+    foundry.applications.instances = new Map();
+  }
+  assert.equal(game.messages.size, messages, "no roll and no chat card");
+});

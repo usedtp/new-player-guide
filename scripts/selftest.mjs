@@ -5,7 +5,8 @@
  * "scene" (story 2) drives the real scene button and choice window, then starts a combat on a hidden test scene with
  * a test character the GM owns, and checks the button switches to Fighting and back. Its picks are put back too.
  * "ideas" (story 3) opens the real ideas panel from the dock and shows it for a test character (a 2024 Sage Elf
- * Wizard, high Intelligence, low Strength) in each scene, then edits that test character's backstory.
+ * Wizard, high Intelligence, low Strength) in each scene, then edits that test character's backstory. Its story 4
+ * steps pick an idea and check the how-to steps for three sets of About me answers (passed in, not saved).
  */
 import { MODULE_ID } from "./id.mjs";
 import { ABOUT_ME_CLASS, askAboutMe } from "./about-me.mjs";
@@ -184,6 +185,44 @@ async function ideasFeature(t) {
     await show("exploring");
     t.ok(!text().includes("Test Old Class"), "the 2014 test class is not in the panel");
     t.ok(text().includes("Wizard"), "the 2024 class is");
+  });
+
+  // Story 4: how do I do it? The player's About me answers are passed in, so the GM's own stay untouched.
+  const steps = () => [...(panel()?.querySelectorAll(".npg-how li") ?? [])];
+  const how = async profile => {
+    await openIdeas({ actor, scene: scene("exploring"), profile });
+    await t.until(() => keys().includes("study"), "the ideas list");
+    await t.press(`#${IDEAS_ID} [data-npg-idea="study"]`, { label: "the study idea" });
+    return t.until(() => steps().length > 0 && steps(), "the how-to steps");
+  };
+  const kinds = () => steps().map(li => li.dataset.step).join(",");
+
+  await t.step("picking an idea narrows to the 2024 action, the usual check, where to click, then Tell the GM", async () => {
+    await how({ dnd: "new", foundry: "new", likes: [] });
+    t.equal(kinds(), "rule,check,click,tell", "steps in order");
+    t.ok(steps()[0].textContent.includes("Study action"), `the 2024 action: "${steps()[0].textContent}"`);
+    t.ok(steps()[1].textContent.includes("Intelligence (Investigation)"), `the usual check: "${steps()[1].textContent}"`);
+    t.ok(steps()[2].textContent.includes("Investigation"), "where to click names the skill on the sheet");
+    t.equal(steps().at(-1).textContent.trim(), game.i18n.localize("NPG.how.tell"), "it ends with Tell the GM");
+  });
+
+  await t.step("Foundry experience lots: the where-to-click step is hidden", async () => {
+    await how({ dnd: "new", foundry: "lots", likes: [] });
+    t.equal(kinds(), "rule,check,tell", "no where-to-click step");
+  });
+
+  await t.step("D&D experience lots: the rules step is one line", async () => {
+    await how({ dnd: "lots", foundry: "lots", likes: [] });
+    t.equal(kinds(), "rule,tell", "one rules line, then Tell the GM");
+    t.equal(steps()[0].textContent.trim(), "Study: Intelligence (Investigation).", "the one line");
+  });
+
+  await t.step("the guide never rolls for the player, and Back returns to the ideas", async () => {
+    const before = game.messages?.size ?? 0;
+    await how({ dnd: "new", foundry: "new", likes: [] });
+    t.equal(game.messages?.size ?? 0, before, "no chat message (no roll) from picking an idea");
+    await t.press(`#${IDEAS_ID} [data-npg="back"]`, { label: "Back to ideas" });
+    await t.until(() => keys().length === 4 && steps().length === 0, "the ideas list again");
   });
   removeDock();
 }

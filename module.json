@@ -1,8 +1,8 @@
 {
   "id": "new-player-guide",
   "title": "New Player Guide",
-  "description": "Helps players new to D&D or Foundry work out what their character does and how to do it. Players answer three quick questions about themselves and pick what's happening (Talking, Exploring or Fighting) from a big button; combat switches them to Fighting and Flight Plan's bar on its own. A What could I do? panel gives ideas written from the player's own character sheet for that scene. The GM sets nothing. Errors go to usedtp Logger.",
-  "version": "0.3.1",
+  "description": "Helps players new to D&D or Foundry work out what their character does and how to do it. Players answer three quick questions about themselves and pick what's happening (Talking, Exploring or Fighting) from a big button; combat switches them to Fighting and Flight Plan's bar on its own. A What could I do? panel gives ideas written from the player's own character sheet for that scene; picking one shows the 2024 action, the usual check and where to click. The GM sets nothing. Errors go to usedtp Logger.",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.370"

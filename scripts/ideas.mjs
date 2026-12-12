@@ -1,8 +1,10 @@
 // "What could my character do?" (story 3): ideas for the current scene, written from the player's own character
 // sheet (class, species, background, alignment, highest and lowest ability, backstory). The module never rolls and
 // never acts; the player tells the GM what their character does. Fighting hands the turn to Flight Plan's bar.
+// Picking an idea (story 4) narrows the panel to how: the 2024 action, the usual check, where to click, tell the GM.
 import { log } from "./diag.mjs";
-import { ABILITIES, BACKSTORY_QUOTE_MAX, IDEAS, PERSONALITY_WORDS } from "./rules-data.mjs";
+import { ABILITIES, BACKSTORY_QUOTE_MAX, IDEAS, PERSONALITY_WORDS, SKILL_ABILITY } from "./rules-data.mjs";
+import { getProfile } from "./profile.mjs";
 import { currentScene } from "./scene.mjs";
 
 export const IDEAS_ID = "npg-ideas";
@@ -82,8 +84,43 @@ export function backstoryLine(s) {
   return F("ideas.backstory", { quote });
 }
 
-/** The panel's HTML for a scene (what currentScene returns) and a summary (null: no character). */
-export function ideasHTML(scene, s) {
+/**
+ * How to do one idea (story 4), narrowing like Flight Plan: the 2024 action, the check it usually needs, where to
+ * click on the sheet, then always "Tell the GM". profile: the player's About me answers. "lots" of D&D: the rules step
+ * is one line. "lots" of Foundry: no where-to-click step. The guide never rolls for the player.
+ * Returns [{ step, text }] with step "rule", "check", "click" or "tell".
+ */
+export function howSteps(idea, profile = null) {
+  const steps = [];
+  const check = idea.check ? F("how.checkName", { ability: ability(SKILL_ABILITY[idea.check]), skill: L(`skill.${idea.check}`) }) : null;
+  if (!idea.action) {
+    steps.push({ step: "rule", text: L("how.fight") });
+  } else if (profile?.dnd === "lots") {
+    steps.push({ step: "rule", text: check ? F("how.short", { action: L(`action.${idea.action}.name`), check }) : L(`action.${idea.action}.name`) });
+  } else {
+    steps.push({ step: "rule", text: L(`action.${idea.action}.rule`) });
+    steps.push({ step: "check", text: check ? F("how.check", { check }) : L(`how.noCheck.${idea.action}`) });
+  }
+  if (idea.action && profile?.foundry !== "lots") {
+    steps.push({ step: "click", text: idea.check ? F("how.click", { skill: L(`skill.${idea.check}`) }) : L("how.clickNone") });
+  }
+  steps.push({ step: "tell", text: L("how.tell") });
+  return steps;
+}
+
+/** The panel's HTML for one picked idea. */
+function howHTML(idea, profile) {
+  const steps = howSteps(idea, profile).map(st => `<li data-step="${st.step}">${esc(st.text)}</li>`).join("");
+  return `<p class="npg-picked"><strong>${esc(L("how.title"))}</strong> ${esc(idea.text)}</p>
+    <ol class="npg-how">${steps}</ol>
+    <button type="button" data-npg="back"><i class="fa-solid fa-arrow-left"></i> ${esc(L("how.back"))}</button>`;
+}
+
+/**
+ * The panel's HTML for a scene (what currentScene returns) and a summary (null: no character). picked: the key of the
+ * idea the player chose, to show how to do it; profile: the player's About me answers.
+ */
+export function ideasHTML(scene, s, { picked = null, profile = null } = {}) {
   if (!s) return `<p class="npg-empty">${esc(L("ideas.noCharacter"))}</p>`;
   const who = [s.background, s.species, s.cls, s.alignment].filter(Boolean).join(", ");
   const head = `<p class="npg-who"><strong>${esc(s.name)}</strong>${who ? `: ${esc(who)}` : ""}</p>`;
@@ -94,7 +131,10 @@ export function ideasHTML(scene, s) {
     parts.push(`<p class="npg-reminder">${esc(L("ideas.reminder"))}</p>`);
     if (game.modules.get("flight-plan")?.active) parts.push(`<button type="button" data-npg="flight-plan"><i class="fa-solid fa-route"></i> ${esc(L("ideas.showPlan"))}</button>`);
   }
-  const items = ideaList(scene.type, s).map(i => `<li data-idea="${i.key}">${esc(i.text)}</li>`).join("");
+  const list = ideaList(scene.type, s);
+  const chosen = list.find(i => i.key === picked);
+  if (chosen) return [...parts, howHTML(chosen, profile)].join("");
+  const items = list.map(i => `<li data-idea="${i.key}"><button type="button" class="npg-idea" data-npg-idea="${i.key}">${esc(i.text)}</button></li>`).join("");
   parts.push(`<ol class="npg-idea-list">${items}</ol>`, `<p class="npg-backstory">${esc(backstoryLine(s))}</p>`);
   return parts.join("");
 }
@@ -107,7 +147,15 @@ export function showFlightPlan() {
 }
 
 /** The self-test (run as GM) shows a chosen test character and scene; a player always sees their own. */
-let shown = { actor: null, scene: null };
+let shown = { actor: null, scene: null, profile: null };
+/** The idea the player picked, until they go back, the panel closes or reopens. */
+let picked = null;
+
+/** Show how to do one idea (null: back to the list), and redraw. */
+export function pickIdea(key) {
+  picked = key ?? null;
+  return refreshIdeas();
+}
 
 let IdeasApp = null;
 /** The window. Built on first use, because foundry.applications only exists once Foundry has loaded. */
@@ -122,22 +170,33 @@ export function ideasAppClass() {
     };
     async _renderHTML() {
       const actor = shown.actor ?? pickCharacter(game.user);
-      return ideasHTML(shown.scene ?? currentScene(game.user), summarize(actor));
+      return ideasHTML(shown.scene ?? currentScene(game.user), summarize(actor), { picked, profile: shown.profile ?? getProfile(game.user) });
     }
     _replaceHTML(result, content) { content.innerHTML = result; }
-    _onRender() {
-      this.element?.querySelector?.('[data-npg="flight-plan"]')?.addEventListener?.("click", () => log().guard("show flight plan", showFlightPlan));
+    _onFirstRender() {
+      this.element?.addEventListener?.("click", ev => onPanelClick(ev.target));
     }
-    _onClose() { shown = { actor: null, scene: null }; }
+    _onClose() { shown = { actor: null, scene: null, profile: null }; picked = null; }
   };
   return IdeasApp;
 }
 
+/** A click in the panel: an idea, Back, or Flight Plan's bar. */
+export function onPanelClick(target) {
+  const idea = target?.closest?.("[data-npg-idea]")?.dataset?.npgIdea;
+  if (idea) return log().guard("idea picked", () => pickIdea(idea));
+  const what = target?.closest?.("[data-npg]")?.dataset?.npg;
+  if (what === "back") return log().guard("ideas back", () => pickIdea(null));
+  if (what === "flight-plan") return log().guard("show flight plan", showFlightPlan);
+  return null;
+}
+
 const openApp = () => foundry.applications.instances?.get?.(IDEAS_ID);
 
-/** Open the panel, or bring it up to date. actor and scene are for the self-test only. */
-export async function openIdeas({ actor = null, scene = null } = {}) {
-  shown = { actor, scene };
+/** Open the panel on the list of ideas. actor, scene and profile are for the self-test only. */
+export async function openIdeas({ actor = null, scene = null, profile = null } = {}) {
+  shown = { actor, scene, profile };
+  picked = null;
   const app = openApp() ?? new (ideasAppClass())();
   await app.render({ force: true });
   return app;
