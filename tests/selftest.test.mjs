@@ -37,7 +37,7 @@ test("the self-test covers every acceptance criterion of stories 1, 2 and 3 and 
   assert.deepEqual([...new Set(t.steps.map(s => s.feature))], ["about-me", "scene", "ideas"]);
   assert.equal(t.steps.filter(s => s.feature === "about-me").length, 6);
   assert.equal(t.steps.filter(s => s.feature === "scene").length, 4);
-  assert.equal(t.steps.filter(s => s.feature === "ideas").length, 6);
+  assert.equal(t.steps.filter(s => s.feature === "ideas").length, 10);
   assert.ok(t.steps.find(s => /socializing/.test(s.name)).pass, "the pure hint rule passes on the mock");
   assert.deepEqual(gm.getFlag(MODULE, "profile"), { dnd: "lots", foundry: "lots", likes: ["fighting"] });
   assert.deepEqual(gm.getFlag(MODULE, "scene"), { type: "exploring", goal: "" });
@@ -78,11 +78,11 @@ test("the ideas part passes end to end on the mock: panel per scene, the test ch
   const App = ideasAppClass();
   let html = "";
   const plain = s => s.replace(/<[^>]*>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, "\"");
-  const items = () => [...html.matchAll(/<li data-idea="(\w+)">([^<]*)<\/li>/g)].map(m => ({ dataset: { idea: m[1] }, textContent: plain(m[2]) }));
+  const items = () => [...html.matchAll(/<li data-(idea|step)="(\w+)">(.*?)<\/li>/gs)].map(m => ({ dataset: { [m[1]]: m[2] }, textContent: plain(m[3]), kind: m[1] }));
   const panel = {
     get textContent() { return plain(html); },
-    querySelectorAll: sel => (sel.includes("li") ? items() : []),
-    querySelector: sel => (sel.includes("li") ? items()[0] : sel.includes("flight-plan") ? (/data-npg="flight-plan"/.test(html) ? {} : null) : null)
+    querySelectorAll: sel => (sel.includes("li") ? items().filter(i => i.kind === (sel.includes("npg-how") ? "step" : "idea")) : []),
+    querySelector: sel => (sel.includes("li") ? panel.querySelectorAll(sel)[0] : sel.includes("flight-plan") ? (/data-npg="flight-plan"/.test(html) ? {} : null) : null)
   };
   // KIT-GAP: the kit's ApplicationV2 draws nothing; here a render keeps the panel's HTML and registers the window.
   const render = App.prototype.render;
@@ -91,7 +91,14 @@ test("the ideas part passes end to end on the mock: panel per scene, the test ch
   const getById = document.getElementById;
   document.getElementById = id => (id === IDEAS_ID ? (html ? panel : null) : getById(id));
   const t = fakeKit();
-  t.press = async sel => { if (/ideas/.test(sel)) return openIdeas(); throw new Error(`no page to press ${sel}`); };
+  const { pickIdea } = await import("../scripts/ideas.mjs");
+  t.press = async sel => {
+    const idea = /data-npg-idea="(\w+)"/.exec(sel)?.[1];
+    if (idea) return pickIdea(idea);
+    if (/data-npg="back"/.test(sel)) return pickIdea(null);
+    if (/data-npg="ideas"/.test(sel)) return openIdeas();
+    throw new Error(`no page to press ${sel}`);
+  };
   t.actor = async data => env.actor(data);
   try {
     await suite(t);
@@ -101,6 +108,6 @@ test("the ideas part passes end to end on the mock: panel per scene, the test ch
     document.getElementById = getById;
   }
   const ideas = t.steps.filter(s => s.feature === "ideas");
-  assert.equal(ideas.length, 6);
+  assert.equal(ideas.length, 10);
   assert.deepEqual(ideas.filter(s => !s.pass).map(s => `${s.name}: ${s.error}`), []);
 });

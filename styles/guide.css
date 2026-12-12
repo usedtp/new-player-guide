@@ -52,3 +52,10 @@
 .npg-ideas .npg-idea-list { margin: 6px 0; padding-left: 1.4em; }
 .npg-ideas .npg-idea-list li { margin: 0 0 8px; line-height: 1.35; }
 .npg-ideas .npg-backstory { font-style: italic; }
+
+/* Story 4: picking an idea, and how to do it. */
+.npg-ideas .npg-idea { all: unset; cursor: pointer; display: block; padding: 4px 6px; border-radius: 4px; }
+.npg-ideas .npg-idea:hover, .npg-ideas .npg-idea:focus { background: rgba(255, 255, 255, 0.12); outline: 1px solid currentColor; }
+.npg-ideas .npg-how { margin: 6px 0; padding-left: 1.4em; }
+.npg-ideas .npg-how li { margin: 0 0 8px; line-height: 1.35; }
+.npg-ideas .npg-how li[data-step="tell"] { font-weight: bold; }

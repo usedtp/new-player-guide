@@ -28,7 +28,10 @@ One line each: what happens, what to do, date, how checked. Shared usedtp facts 
 - game.settings.registerMenu throws unless the type is an ApplicationV2 or FormApplication subclass. Thrown in "init", it also skipped every menu registered after it in the same hook. Register each menu in its own try. (2026-12-12, live self-test 0.3.0)
 - The self-test runs as GM, who owns every actor, so any running world combat made the GM's test dock Fighting. Self-test steps count only their own combat (countOnlyCombats in scene.mjs). (2026-12-12, live self-test 0.3.0 reported the scene steps not run)
 
+- The ideas panel listens for clicks once, on its own element (ApplicationV2 _onFirstRender), so idea buttons drawn on every render need no listener of their own. (2026-12-12)
+
 ## Rules
 - DMG 2024 chapter 2 "Know Your Players" lists 8 kinds of play: acting, exploring, fighting, instigating, optimizing, problem-solving, socializing, storytelling. Socializing: "don't try to force these players to be more involved than they want to be". (2026-12-12, rulebooks/dmg-2024.txt read)
 - PHB 2024 chapter 1 "Rhythm of Play": "The three main pillars of D&D play are social interaction, exploration, and combat." The scene choices are Talking, Exploring and Fighting. (2026-12-12, rulebooks/phb-2024.txt read)
 - PHB 2024 chapter 2, Describe Appearance and Personality: personality comes from ability scores, with a table of words for a high and a low score in each ability. The ideas use one of each. (2026-12-12, rulebooks/phb-2024.txt read)
+- PHB 2024 Rules Glossary: Influence needs no check when the creature is willing or unwilling, a check when it is hesitant (Influence Checks table, for example Charisma (Deception), (Persuasion)). Search is a Wisdom check (Insight for a state of mind, Perception for something concealed); Study an Intelligence check (Investigation among its skills); Utilize works something that takes an action; Help gives an ally Advantage on their next check with a skill you choose. (2026-12-12, rulebooks/phb-2024.txt read)

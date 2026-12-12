@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+- Each idea in the What could I do? panel is now a button. Picking one narrows the panel, the way Flight Plan narrows a move: first the 2024 action (Influence, Search, Study, Utilize or Help, in plain words), then the check it usually needs (for example Charisma (Persuasion) or Wisdom (Insight)), then where to click on the character sheet when the DM asks for the roll.
+- Every how-to ends with "Tell the GM what your character does." The guide never rolls for the player.
+- Players who said they know Foundry well (lots) don't get the where-to-click step. Players who said they know D&D well (lots) get the rules as one line, like "Study: Intelligence (Investigation)."
+- Ideas with no usual roll say so (Utilize: usually no roll; Help: your friend rolls with Advantage). A fighting idea points to Flight Plan's bar for the how.
+- Back to ideas returns to the list.
+- Live self-test: the "ideas" part has 4 more steps (10 in all).
+
 ## 0.3.1
 - Fixed: the GM's "Player answers" entry and the players' "About me" entry were missing from the module's settings. Foundry refused the About me entry because it was not a Foundry window type, and that error stopped the GM's entry being added too. Both are added now, each on its own, so one can never take the other with it.
 - Self-test: the About me reopen step now waits for the saved window to close and uses the new window. It had changed the answer in the old window while it was closing, so nothing was saved.

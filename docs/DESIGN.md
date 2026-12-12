@@ -8,7 +8,7 @@ Design by Mick Kitor, 2026-12-12. Same framework as the other usedtp modules (us
 | 1. Tell the module about me | Built, 0.1.0 |
 | 2. Pick my scene | Built, 0.2.0 |
 | 3. What could my character do? | Built, 0.3.0 |
-| 4. How do I do it? | Not started |
+| 4. How do I do it? | Built, 0.4.0 |
 | 5. It's a story, not a win | Not started |
 | 6. Copy for my AI | Not started |
 | 7. Fade and switch off | Not started |
