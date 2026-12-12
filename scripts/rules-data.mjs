@@ -87,3 +87,10 @@ export const ACTIONS = ["influence", "search", "study", "utilize", "help"];
 export const SKILL_ABILITY = { insight: "wis", perception: "wis", persuasion: "cha", deception: "cha", investigation: "int" };
 /** dnd5e's own skill keys, used to find the skill on the sheet. */
 export const SKILL_KEY = { insight: "ins", perception: "prc", persuasion: "per", deception: "dec", investigation: "inv" };
+
+/**
+ * The play loop on the story card (story 5). PHB 2024, chapter 1, Rhythm of Play: "The Dungeon Master Describes a
+ * Scene", "The Players Describe What Their Characters Do", "The DM Narrates the Results of the Adventurers' Actions",
+ * where "the DM might ask the player to roll a die". The card's three lines follow these steps in order.
+ */
+export const PLAY_LOOP = ["describe", "you", "result"];

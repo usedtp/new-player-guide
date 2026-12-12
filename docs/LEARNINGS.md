@@ -14,6 +14,8 @@ One line each: what happens, what to do, date, how checked. Shared usedtp facts 
 
 - The kit's registerMenu took any type, so a plain class passed every test and failed in Foundry. The test helper now refuses a type that is not an ApplicationV2 subclass, as Foundry does (KIT-GAP). (2026-12-12, live self-test 0.3.0 failed the answers step)
 - A DialogV2 stays on the page for a moment after Save while it closes. A self-test that reopens it at once must wait for the old one to go and take the newest match, or it edits the closing window. (2026-12-12, live self-test 0.3.0 failed the reopen step)
+- The kit's `document.createElement` has no `querySelectorAll`, so a self-test step that parsed the story card in a detached div failed on the mock. Self-test steps that only check generated HTML read the string; the real chat log is checked only when it is on the page. (2026-12-12, failed until fixed)
+- A self-test that posts a real card as the GM must not mark the GM's own session or note: `showStoryCard(user, { force: true })` posts without either, and the step deletes the message. (2026-12-12)
 
 ## Foundry and dnd5e
 - Answers live on the player's own User as a flag. Inferred, not yet checked live with a player account: Foundry v14 lets a non-GM update flags on their own User. The self-test runs as GM, so it cannot prove this; watch the logger for "update" errors from players. (2026-12-12)
@@ -35,3 +37,4 @@ One line each: what happens, what to do, date, how checked. Shared usedtp facts 
 - PHB 2024 chapter 1 "Rhythm of Play": "The three main pillars of D&D play are social interaction, exploration, and combat." The scene choices are Talking, Exploring and Fighting. (2026-12-12, rulebooks/phb-2024.txt read)
 - PHB 2024 chapter 2, Describe Appearance and Personality: personality comes from ability scores, with a table of words for a high and a low score in each ability. The ideas use one of each. (2026-12-12, rulebooks/phb-2024.txt read)
 - PHB 2024 Rules Glossary: Influence needs no check when the creature is willing or unwilling, a check when it is hesitant (Influence Checks table, for example Charisma (Deception), (Persuasion)). Search is a Wisdom check (Insight for a state of mind, Perception for something concealed); Study an Intelligence check (Investigation among its skills); Utilize works something that takes an action; Help gives an ally Advantage on their next check with a skill you choose. (2026-12-12, rulebooks/phb-2024.txt read)
+- PHB 2024 chapter 1 "Rhythm of Play": the DM describes a scene, the players describe what their characters do, the DM narrates the results. The story card's three lines follow that order. (2026-12-12, rulebooks/phb-2024.txt read)

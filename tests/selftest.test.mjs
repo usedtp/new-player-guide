@@ -34,10 +34,13 @@ test("the self-test covers every acceptance criterion of stories 1, 2 and 3 and 
   const t = fakeKit();
   await suite(t);
   for (const fn of t.restore.reverse()) await fn();
-  assert.deepEqual([...new Set(t.steps.map(s => s.feature))], ["about-me", "scene", "ideas"]);
+  assert.deepEqual([...new Set(t.steps.map(s => s.feature))], ["about-me", "scene", "ideas", "story-card"]);
   assert.equal(t.steps.filter(s => s.feature === "about-me").length, 6);
   assert.equal(t.steps.filter(s => s.feature === "scene").length, 4);
   assert.equal(t.steps.filter(s => s.feature === "ideas").length, 10);
+  assert.equal(t.steps.filter(s => s.feature === "story-card").length, 4);
+  assert.deepEqual(t.steps.filter(s => s.feature === "story-card" && !s.pass).map(s => `${s.name}: ${s.error}`), [], "story card steps pass on the mock");
+  assert.equal(game.messages.contents.filter(m => m.flags?.[MODULE]?.storyCard).length, 0, "the test card is deleted");
   assert.ok(t.steps.find(s => /socializing/.test(s.name)).pass, "the pure hint rule passes on the mock");
   assert.deepEqual(gm.getFlag(MODULE, "profile"), { dnd: "lots", foundry: "lots", likes: ["fighting"] });
   assert.deepEqual(gm.getFlag(MODULE, "scene"), { type: "exploring", goal: "" });

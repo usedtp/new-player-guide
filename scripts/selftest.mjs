@@ -7,6 +7,8 @@
  * "ideas" (story 3) opens the real ideas panel from the dock and shows it for a test character (a 2024 Sage Elf
  * Wizard, high Intelligence, low Strength) in each scene, then edits that test character's backstory. Its story 4
  * steps pick an idea and check the how-to steps for three sets of About me answers (passed in, not saved).
+ * "story-card" (story 5) checks who gets the "It's a story, not a win" card and when, then posts the real card to
+ * the GM alone, checks it in the chat log and deletes it. The GM's own session and note are not touched.
  */
 import { MODULE_ID } from "./id.mjs";
 import { ABOUT_ME_CLASS, askAboutMe } from "./about-me.mjs";
@@ -15,6 +17,7 @@ import { PROFILE_FLAG, getProfile, hintStyle, shouldAsk } from "./profile.mjs";
 import { DOCK_ID, removeDock, renderDock } from "./dock.mjs";
 import { PLAY_KINDS, SCENES } from "./rules-data.mjs";
 import { IDEAS_ID, openIdeas } from "./ideas.mjs";
+import { STORY_FLAG, cardDue, showStoryCard, storyCardDue, storyCardHTML } from "./story-card.mjs";
 import { PICK_CLASS, POINTER_FLAG, SCENE_FLAG, countOnlyCombats, currentScene, getPick, handOffText } from "./scene.mjs";
 
 const WINDOW = `.${ABOUT_ME_CLASS}`;
@@ -121,6 +124,7 @@ export async function suite(t) {
 
   await t.feature("scene", () => sceneFeature(t, user));
   await t.feature("ideas", () => ideasFeature(t));
+  await t.feature("story-card", () => storyCardFeature(t, user));
 }
 
 /** Story 3: the ideas panel, written from a test character's sheet, for each scene. */
@@ -281,6 +285,43 @@ async function sceneFeature(t, user) {
     await t.until(() => sceneButton()?.textContent.includes("get past the guard"), "the button shows the goal again");
   });
   removeDock();
+}
+
+/** Story 5: "It's a story, not a win". */
+async function storyCardFeature(t, user) {
+  await t.step("first session with the module: every player gets the card once, whatever their D&D experience", async () => {
+    for (const dnd of ["new", "some", "lots", null]) t.ok(cardDue({ seen: false, dnd }), `first session, D&D experience ${dnd ?? "not answered"}`);
+  });
+
+  await t.step("later sessions: at most once per session, and only for players new to D&D; a GM never", async () => {
+    t.ok(cardDue({ seen: true, dnd: "new" }), "new to D&D: again this session");
+    for (const dnd of ["some", "lots", null]) t.ok(!cardDue({ seen: true, dnd }), `not again for D&D experience ${dnd ?? "not answered"}`);
+    t.ok(!cardDue({ seen: false, dnd: "new", shown: true }), "not twice in one session");
+    t.ok(!cardDue({ gm: true, seen: false, dnd: "new" }), "a GM never gets it");
+    t.ok(!storyCardDue(user), "this GM is not due the card");
+  });
+
+  await t.step("the card explains the play loop in order and says failing a roll can make a better story", async () => {
+    const html = storyCardHTML();
+    const lines = [...html.matchAll(/<li>(.*?)<\/li>/g)].map(m => m[1]);
+    const text = html.replace(/<[^>]+>/g, " ");
+    t.equal(lines.length, 3, "three steps");
+    t.ok(/DM describes/.test(lines[0]) && /You say what your character does/.test(lines[1]) && /DM tells you what happens/.test(lines[2]), `steps in order: ${lines.join(" | ")}`);
+    t.ok(/[Ff]ailing a roll can make a better story/.test(text), "the line about failing");
+    t.ok(text.trim().split(/\s+/).length <= 70, "short: 70 words at most");
+  });
+
+  await t.step("the real chat card goes to that one player only and shows in their chat", async () => {
+    const seen = user.getFlag(MODULE_ID, STORY_FLAG);
+    const msg = await showStoryCard(user, { force: true });
+    t.restore.push(() => msg && game.messages.get(msg.id)?.delete());
+    t.ok(msg, "card posted");
+    t.equal(JSON.stringify([...(msg.whisper ?? [])]), JSON.stringify([user.id]), "whispered to that player alone");
+    t.equal(user.getFlag(MODULE_ID, STORY_FLAG), seen, "the GM's own note is unchanged");
+    const log = globalThis.document.querySelector("#chat-log, .chat-log");
+    if (log) await t.until(() => log.querySelector(`[data-message-id="${msg.id}"] .npg-story-card`), "the card in the chat log");
+    await msg.delete();
+  });
 }
 
 /** usedtp Logger dry run of a branch: this copy's suite. */
