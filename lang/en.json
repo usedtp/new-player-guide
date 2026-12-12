@@ -273,7 +273,9 @@
       },
       "distracted": {
         "name": "Staying with the scene",
-        "try": "Put the phone away and follow the scene, so you're ready when the story comes to your character."
+        "try": "Put the phone away and follow the scene, so you're ready when the story comes to your character.",
+        "tip": "The scene is moving. What is your character doing right now?",
+        "setting": "Tip: staying with the scene"
       },
       "soreLoser": {
         "name": "Failing well",

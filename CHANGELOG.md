@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0
+- One more private tip (story 10), same rules as the others: staying with the scene. When other players' characters act 8 times while this player's character does nothing, that player sees "The scene is moving. What is your character doing right now?"
+- Still not built (taught on the page only): the tip for staying with the group (a token far from the others).
+- Live self-test: the habits tips step checks the new tip (35 steps in all).
+
 ## 0.9.0
 - Two more private tips (story 10, "Coach away from bad habits"), same rules as the others: only that player sees it, once per session, each with its own switch.
   - Talking before fighting: the player's own attack while they target a friendly token.
