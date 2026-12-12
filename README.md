@@ -4,7 +4,7 @@ Foundry VTT v14 module for dnd5e 6.x. Helps players who are new to D&D, new to F
 
 The GM sets nothing and does nothing. Players make every choice themselves.
 
-## What it does (0.8.0)
+## What it does (0.9.0)
 - **About me:** the first time a player joins, a short window asks how much D&D they have played, how much they have used Foundry, and what they enjoy most (up to 2 of the 2024 Dungeon Master's Guide's 8 kinds of play). The guide fits its tips to these answers.
 - **About me button:** on the left of each player's screen, to change the answers any time. Also in the module's settings.
 - **Player answers:** a read-only window in the GM's module settings listing each player's answers.
@@ -13,7 +13,7 @@ The GM sets nothing and does nothing. Players make every choice themselves.
 - **It's a story, not a win:** a short chat card, seen only by that player, on their first session with the module: the DM describes, you say what your character does, the DM tells you what happens, and failing a roll can make a better story. Later it shows at most once per session, only to players new to D&D.
 - **Build on it:** when another player's character acts out of combat, the ideas panel shows one "Yes, and" idea for building on it (react in character, the Help action, or a detail that fits). It stops after 3 in a row from the same player. Players new to D&D get one card on "Yes, and" and "No, but".
 - **Turn off:** each player can turn the guide off for themselves from its buttons, and back on in About me. Raised answers shrink the hints at once.
-- **Table habits:** a page of 14 good table habits, and private once-a-session tips for rolling in the open, sharing the spotlight and failing well, each switchable in the settings.
+- **Table habits:** a page of 14 good table habits, and private once-a-session tips for talking before fighting, taking a chance, rolling in the open, sharing the spotlight and failing well, each switchable in the settings.
 
 ## Working on it in Claude Code
 

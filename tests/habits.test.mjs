@@ -75,3 +75,23 @@ test("socializers get at most one tip a session; a GM or a player with the guide
   env.setUser("gm1");
   assert.equal(h.watchHabits({ author: game.user, rolls: [{}], blind: true }, null), null);
 });
+
+test("talking before fighting: this player's attack while a friendly token is targeted gets the tip", async () => {
+  assert.equal(h.attackOnFriend({ mine: true, attack: true, targets: [1] }), true);
+  assert.equal(h.attackOnFriend({ mine: true, attack: true, targets: [-1, 0] }), false, "hostile or neutral");
+  assert.equal(h.attackOnFriend({ mine: false, attack: true, targets: [1] }), false, "someone else's attack");
+  game.user.targets = new Set([{ document: { disposition: 1 } }]);
+  await ChatMessage.create({ content: "", author: "p1", rolls: [{}], flags: { dnd5e: { roll: { type: "attack" } } }, speaker: { actor: sage.id } });
+  await env.settle();
+  game.user.targets = new Set();
+  assert.deepEqual(env.notes.map(n => n.message), ["You're targeting a friendly character. Could your character talk to them first?"]);
+});
+
+test("taking a chance: 3 Perception or Investigation checks in a row by this player get the tip; another act starts again", async () => {
+  const check = skillId => ChatMessage.create({ content: "", author: "p1", rolls: [{}], flags: { dnd5e: { roll: { type: "skill", skillId } } }, speaker: { actor: sage.id } });
+  await check("prc"); await check("inv"); await said(scout, "p2"); await check("prc"); await check("ath");
+  await env.settle();
+  assert.equal(env.notes.length, 0);
+  await check("prc"); await check("prc"); await check("inv"); await env.settle();
+  assert.deepEqual(env.notes.map(n => n.message), ["Checking again and again slows the story. What bold thing could your character try now?"]);
+});

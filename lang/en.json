@@ -245,7 +245,9 @@
       },
       "murderhobo": {
         "name": "Talking before fighting",
-        "try": "Not everyone is an enemy. Try talking, trading or sneaking past before your character attacks."
+        "try": "Not everyone is an enemy. Try talking, trading or sneaking past before your character attacks.",
+        "tip": "You're targeting a friendly character. Could your character talk to them first?",
+        "setting": "Tip: talking before fighting"
       },
       "loneWolf": {
         "name": "Staying with the group",
@@ -265,7 +267,9 @@
       },
       "cautious": {
         "name": "Taking a chance",
-        "try": "Checking for danger is good, but bold choices make good stories. What would your character risk?"
+        "try": "Checking for danger is good, but bold choices make good stories. What would your character risk?",
+        "tip": "Checking again and again slows the story. What bold thing could your character try now?",
+        "setting": "Tip: taking a chance"
       },
       "distracted": {
         "name": "Staying with the scene",
