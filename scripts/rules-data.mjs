@@ -111,7 +111,11 @@ export const BUILD_ON_BY_KIND = { chat: "react", check: "help", item: "detail", 
  */
 export const HABITS = [
   { key: "spotlight", nudge: true }, { key: "backseat" }, { key: "blocker" }, { key: "rulesLawyer" },
-  { key: "murderhobo" }, { key: "loneWolf" }, { key: "exploiting" }, { key: "metagaming" }, { key: "staller" },
-  { key: "cautious" }, { key: "distracted" }, { key: "soreLoser", nudge: true }, { key: "hiddenDice", nudge: true }, { key: "hook" }
+  { key: "murderhobo", nudge: true }, { key: "loneWolf" }, { key: "exploiting" }, { key: "metagaming" }, { key: "staller" },
+  { key: "cautious", nudge: true }, { key: "distracted" }, { key: "soreLoser", nudge: true }, { key: "hiddenDice", nudge: true }, { key: "hook" }
 ];
 export const SPOTLIGHT_RUN = 5;
+/** SEARCH_RUN: this many Perception or Investigation checks in a row by one player, with no other act between, gets the "taking a chance" tip. */
+export const SEARCH_RUN = 3;
+/** Skills that look for danger or clues (2024 PHB Search and Study actions). */
+export const SEARCH_SKILLS = ["prc", "inv"];

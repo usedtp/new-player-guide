@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+- Two more private tips (story 10, "Coach away from bad habits"), same rules as the others: only that player sees it, once per session, each with its own switch.
+  - Talking before fighting: the player's own attack while they target a friendly token.
+  - Taking a chance: 3 Perception or Investigation checks in a row by that player, with no other act between.
+- Still not built (taught on the page only): tips for staying with the group (far from the others) and staying with the scene (idle while others act).
+- Live self-test: the habits tips step checks the two new tips (35 steps in all).
+
 ## 0.8.0
 - New "Table habits" button on each player's guide buttons (story 10, "Coach away from bad habits"). It opens a "Good table habits" page with all 14 habits from the design, each as what to try (for example "Let the GM rule now and keep play moving. Note the question and look it up after the session.").
 - Private tips for 3 habits the module can see, shown only to that player as a notification, never in chat, and at most once per habit per session:

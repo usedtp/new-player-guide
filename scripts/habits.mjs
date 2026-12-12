@@ -1,4 +1,5 @@
-// "Coach away from bad habits" (story 10). Three habits the module can see get a private nudge: hidden dice (a
+// "Coach away from bad habits" (story 10). Five habits the module can see get a private nudge: talking before fighting
+// (an own attack while a friendly token is targeted), taking a chance (3 own Perception or Investigation checks in a row), hidden dice (a
 // player's own roll made private or blind), failing well (their character drops to 0 Hit Points) and the spotlight (one player's character acting again and again out of combat while
 // no other player's does). The other habits are taught in the "Good table habits" page and the first-session card.
 // Rules for every tip: only that player sees it (a notification in their own browser), one per habit per session,
@@ -7,7 +8,7 @@
 import { log } from "./diag.mjs";
 import { MODULE_ID } from "./id.mjs";
 import { getProfile } from "./profile.mjs";
-import { HABITS, LIGHT_HINTS_FOR, SPOTLIGHT_RUN } from "./rules-data.mjs";
+import { HABITS, LIGHT_HINTS_FOR, SEARCH_RUN, SEARCH_SKILLS, SPOTLIGHT_RUN } from "./rules-data.mjs";
 import { guideOn } from "./switch.mjs";
 
 const L = key => game.i18n.localize(`NPG.${key}`);
@@ -39,10 +40,22 @@ export function tipAllowed(key, { shown = [], on = true, light = false } = {}) {
   return !(light && shown.length >= 1);
 }
 
+/** Whether a message is this player's attack while they target a friendly token (talking before fighting). Pure. */
+export function attackOnFriend({ mine, attack, targets = [] }) {
+  return !!(mine && attack && targets.some(d => d === 1));
+}
+
+/** The run of this player's Perception or Investigation checks with no other act between. Pure. */
+export function searchRun({ mine, search, act }, n) {
+  if (mine && search) return (n ?? 0) + 1;
+  return act ? 0 : (n ?? 0);
+}
+
 let shown = [];
 let run = 0;
+let searches = 0;
 /** A new session (tests only). */
-export function resetTips() { shown = []; run = 0; }
+export function resetTips() { shown = []; run = 0; searches = 0; }
 
 /** A chat message arrived in this player's browser: a private tip if it shows a habit. Returns the habit or null. */
 export function watchHabits(message, act, me = game.user) {
@@ -50,6 +63,17 @@ export function watchHabits(message, act, me = game.user) {
   const author = message?.author ?? null;
   const mine = (author?.id ?? message?.author) === me.id;
   const hidden = !!message?.blind || (message?.whisper?.length ?? 0) > 0;
+  const roll = message?.flags?.dnd5e?.roll ?? {};
+  if (attackOnFriend({ mine, attack: roll.type === "attack", targets: [...(me.targets ?? [])].map(t => t.document?.disposition ?? t.disposition) })) {
+    const given = giveTip("murderhobo", me);
+    if (given) return given;
+  }
+  searches = searchRun({ mine, search: roll.type === "skill" && SEARCH_SKILLS.includes(roll.skillId), act: !!act }, searches);
+  if (searches >= SEARCH_RUN) {
+    searches = 0;
+    const given = giveTip("cautious", me);
+    if (given) return given;
+  }
   const found = habitIn({ mine, rolled: !!message?.rolls?.length, hidden, act: !!act }, run);
   run = found.run;
   if (!found.habit) return null;
