@@ -4,7 +4,7 @@ Foundry VTT v14 module for dnd5e 6.x. Helps players who are new to D&D, new to F
 
 The GM sets nothing and does nothing. Players make every choice themselves.
 
-## What it does (0.5.0)
+## What it does (0.5.1)
 - **About me:** the first time a player joins, a short window asks how much D&D they have played, how much they have used Foundry, and what they enjoy most (up to 2 of the 2024 Dungeon Master's Guide's 8 kinds of play). The guide fits its tips to these answers.
 - **About me button:** on the left of each player's screen, to change the answers any time. Also in the module's settings.
 - **Player answers:** a read-only window in the GM's module settings listing each player's answers.
