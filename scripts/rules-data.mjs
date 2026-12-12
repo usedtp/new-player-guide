@@ -103,3 +103,15 @@ export const PLAY_LOOP = ["describe", "you", "result"];
  */
 export const BUILD_ON_MAX = 3;
 export const BUILD_ON_BY_KIND = { chat: "react", check: "help", item: "detail", spell: "detail" };
+
+/**
+ * "Coach away from bad habits" (story 10): the 14 habits of the design, in its order. nudge: the module can see it and
+ * gives a private tip (hidden dice, the spotlight); the rest are taught only. Turn staller is handed to Flight Plan.
+ * SPOTLIGHT_RUN: this many acts in a row out of combat by one player, with no other player acting, gets the tip.
+ */
+export const HABITS = [
+  { key: "spotlight", nudge: true }, { key: "backseat" }, { key: "blocker" }, { key: "rulesLawyer" },
+  { key: "murderhobo" }, { key: "loneWolf" }, { key: "exploiting" }, { key: "metagaming" }, { key: "staller" },
+  { key: "cautious" }, { key: "distracted" }, { key: "soreLoser", nudge: true }, { key: "hiddenDice", nudge: true }, { key: "hook" }
+];
+export const SPOTLIGHT_RUN = 5;

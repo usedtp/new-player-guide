@@ -8,6 +8,7 @@ const env = setup({ me: "gm1" });
 env.page();
 await import("../scripts/main.mjs");
 const { suite } = await import("../scripts/selftest.mjs");
+await env.fire("init");
 let drawing = env.drawChat();
 
 function fakeKit() {
@@ -37,13 +38,15 @@ test("the self-test covers every acceptance criterion of stories 1, 2 and 3 and 
   const t = fakeKit();
   await suite(t);
   for (const fn of t.restore.reverse()) await fn();
-  assert.deepEqual([...new Set(t.steps.map(s => s.feature))], ["about-me", "scene", "ideas", "story-card", "build-on", "switch-off"]);
+  assert.deepEqual([...new Set(t.steps.map(s => s.feature))], ["about-me", "scene", "ideas", "story-card", "build-on", "switch-off", "habits"]);
   assert.equal(t.steps.filter(s => s.feature === "about-me").length, 6);
   assert.equal(t.steps.filter(s => s.feature === "scene").length, 4);
   assert.equal(t.steps.filter(s => s.feature === "ideas").length, 10);
   assert.equal(t.steps.filter(s => s.feature === "story-card").length, 4);
   assert.equal(t.steps.filter(s => s.feature === "build-on").length, 5);
   assert.equal(t.steps.filter(s => s.feature === "switch-off").length, 3);
+  assert.equal(t.steps.filter(s => s.feature === "habits").length, 3);
+  assert.deepEqual(t.steps.filter(s => s.feature === "habits" && !/Table habits button/.test(s.name) && !s.pass).map(s => `${s.name}: ${s.error}`), [], "habit rules pass on the mock");
   assert.deepEqual(t.steps.filter(s => s.feature === "story-card" && !s.pass).map(s => `${s.name}: ${s.error}`), [], "story card steps pass on the mock");
   assert.equal(game.messages.contents.filter(m => m.flags?.[MODULE]?.storyCard).length, 0, "the test card is deleted");
   assert.ok(t.steps.find(s => /socializing/.test(s.name)).pass, "the pure hint rule passes on the mock");

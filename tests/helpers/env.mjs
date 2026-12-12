@@ -111,6 +111,12 @@ export function setup(o = {}) {
     };
     Hooks.callAll("renderChatMessageHTML", message, html, {});
   });
+  // KIT-GAP: Foundry keeps every registered setting's options in game.settings.settings; the kit keeps values only.
+  if (!game.settings.settings) {
+    const register = game.settings.register;
+    game.settings.settings = new Map();
+    game.settings.register = (m, k, opt = {}) => { game.settings.settings.set(`${m}.${k}`, { ...opt, namespace: m, key: k }); return register(m, k, opt); };
+  }
   env.onGM = async fn => {
     const page = globalThis.document;
     const me = globalThis.game.user.id;

@@ -223,6 +223,79 @@
       "done": "The New Player Guide is off. To turn it back on: Game Settings, Configure Settings, New Player Guide, About me.",
       "legend": "Turn the guide off",
       "box": "Turn the New Player Guide off. Nothing shows until you come back here and turn it on."
+    },
+    "habit": {
+      "spotlight": {
+        "name": "Sharing the spotlight",
+        "try": "Give every character a turn to shine. After your character acts, ask another character what they do.",
+        "tip": "Your character has had a lot of the scene. Ask another character what they do.",
+        "setting": "Tip: sharing the spotlight"
+      },
+      "backseat": {
+        "name": "Letting others choose",
+        "try": "Suggest an idea if you like, then let the other player decide what their character does."
+      },
+      "blocker": {
+        "name": "Yes, and",
+        "try": "Accept what others add to the story and build on it. If your character disagrees, offer another way forward."
+      },
+      "rulesLawyer": {
+        "name": "Rules questions",
+        "try": "Let the GM rule now and keep play moving. Note the question and look it up after the session."
+      },
+      "murderhobo": {
+        "name": "Talking before fighting",
+        "try": "Not everyone is an enemy. Try talking, trading or sneaking past before your character attacks."
+      },
+      "loneWolf": {
+        "name": "Staying with the group",
+        "try": "Your character is part of a team. Find a reason to work with the others, even when you disagree."
+      },
+      "exploiting": {
+        "name": "Fun for everyone",
+        "try": "Building a strong character is fine. Skip loopholes that spoil the game for the others."
+      },
+      "metagaming": {
+        "name": "What your character knows",
+        "try": "Act on what your character knows, not what you know as a player."
+      },
+      "staller": {
+        "name": "Your turn in combat",
+        "try": "Think about your turn while others take theirs. Flight Plan's bar narrows your choices."
+      },
+      "cautious": {
+        "name": "Taking a chance",
+        "try": "Checking for danger is good, but bold choices make good stories. What would your character risk?"
+      },
+      "distracted": {
+        "name": "Staying with the scene",
+        "try": "Put the phone away and follow the scene, so you're ready when the story comes to your character."
+      },
+      "soreLoser": {
+        "name": "Failing well",
+        "try": "A failed roll or a fall in battle can make the best story. Play how your character reacts.",
+        "tip": "Failing can make the best stories. How does your character react?",
+        "setting": "Tip: failing well"
+      },
+      "hiddenDice": {
+        "name": "Rolling in the open",
+        "try": "Roll where everyone can see. Rolls are more fun in the open.",
+        "tip": "Rolls are more fun in the open. Try the public roll mode in the chat box.",
+        "setting": "Tip: rolling in the open"
+      },
+      "hook": {
+        "name": "Going along with the adventure",
+        "try": "Give your character a reason to take up the adventure the GM offers."
+      }
+    },
+    "habits": {
+      "title": "Good table habits",
+      "intro": "Small habits that make the game more fun for everyone at the table.",
+      "close": "Close",
+      "button": "Table habits",
+      "buttonHint": "Good table habits: small things that make the game more fun for everyone.",
+      "settingHint": "Shows you a private tip, once a session. Only you see it.",
+      "cardLine": "Table tips: press Table habits."
     }
   }
 }

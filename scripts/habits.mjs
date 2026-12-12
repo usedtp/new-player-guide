@@ -1,0 +1,97 @@
+// "Coach away from bad habits" (story 10). Three habits the module can see get a private nudge: hidden dice (a
+// player's own roll made private or blind), failing well (their character drops to 0 Hit Points) and the spotlight (one player's character acting again and again out of combat while
+// no other player's does). The other habits are taught in the "Good table habits" page and the first-session card.
+// Rules for every tip: only that player sees it (a notification in their own browser), one per habit per session,
+// worded as what to try; each tip has its own switch in the module settings; players who enjoy socializing get at most
+// one tip a session (DMG 2024: don't push them).
+import { log } from "./diag.mjs";
+import { MODULE_ID } from "./id.mjs";
+import { getProfile } from "./profile.mjs";
+import { HABITS, LIGHT_HINTS_FOR, SPOTLIGHT_RUN } from "./rules-data.mjs";
+import { guideOn } from "./switch.mjs";
+
+const L = key => game.i18n.localize(`NPG.${key}`);
+const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
+export const NUDGES = HABITS.filter(h => h.nudge).map(h => h.key);
+export const HABITS_CLASS = "npg-habits";
+
+/** Register one switch per nudge (client settings, so each player sets their own). */
+export function registerTipSettings() {
+  for (const key of NUDGES) {
+    game.settings.register(MODULE_ID, `tip-${key}`, {
+      name: `NPG.habit.${key}.setting`, hint: "NPG.habits.settingHint", scope: "client", config: true, type: Boolean, default: true
+    });
+  }
+}
+const tipOn = key => { try { return game.settings.get(MODULE_ID, `tip-${key}`) !== false; } catch { return true; } };
+
+/** Which habit, if any, a chat message shows from this player, given the run of acts so far. Pure. */
+export function habitIn({ mine, rolled, hidden, act }, run) {
+  if (mine && rolled && hidden) return { habit: "hiddenDice", run };
+  if (!act) return { habit: null, run };
+  const next = mine ? (run ?? 0) + 1 : 0;
+  return { habit: mine && next >= SPOTLIGHT_RUN ? "spotlight" : null, run: next };
+}
+
+/** Whether a tip may show now. Pure: once per habit per session, switches, and socializers get at most one. */
+export function tipAllowed(key, { shown = [], on = true, light = false } = {}) {
+  if (!on || shown.includes(key)) return false;
+  return !(light && shown.length >= 1);
+}
+
+let shown = [];
+let run = 0;
+/** A new session (tests only). */
+export function resetTips() { shown = []; run = 0; }
+
+/** A chat message arrived in this player's browser: a private tip if it shows a habit. Returns the habit or null. */
+export function watchHabits(message, act, me = game.user) {
+  if (!me || me.isGM || !guideOn(me)) return null;
+  const author = message?.author ?? null;
+  const mine = (author?.id ?? message?.author) === me.id;
+  const hidden = !!message?.blind || (message?.whisper?.length ?? 0) > 0;
+  const found = habitIn({ mine, rolled: !!message?.rolls?.length, hidden, act: !!act }, run);
+  run = found.run;
+  if (!found.habit) return null;
+  const given = giveTip(found.habit, me);
+  if (given === "spotlight") run = 0;
+  return given;
+}
+
+/** Whether an actor update drops a character to 0 Hit Points. Pure. */
+export function droppedToZero(changes) {
+  return changes?.system?.attributes?.hp?.value === 0 || changes?.["system.attributes.hp.value"] === 0;
+}
+
+/** The player's own character fell to 0 Hit Points: a private tip about failing well. Returns the habit or null. */
+export function watchFall(actor, changes, me = game.user) {
+  if (!me || me.isGM || !guideOn(me) || actor?.type !== "character" || !droppedToZero(changes)) return null;
+  if (!actor.testUserPermission?.(me, "OWNER")) return null;
+  return giveTip("soreLoser", me);
+}
+
+function giveTip(key, me) {
+  if (!tipAllowed(key, { shown, on: tipOn(key), light: !!getProfile(me)?.likes?.includes(LIGHT_HINTS_FOR) })) return null;
+  shown.push(key);
+  ui.notifications.info(L(`habit.${key}.tip`));
+  log().info("habit tip", { habit: key });
+  return key;
+}
+
+/** The Good table habits page: every habit, what it looks like, and what to try. */
+export function habitsHTML() {
+  const rows = HABITS.map(h => `<li data-habit="${h.key}"><strong>${esc(L(`habit.${h.key}.name`))}:</strong> ${esc(L(`habit.${h.key}.try`))}</li>`).join("");
+  return `<p>${esc(L("habits.intro"))}</p><ol class="npg-habit-list">${rows}</ol>`;
+}
+
+/** Open the page. */
+export function openHabits() {
+  return foundry.applications.api.DialogV2.prompt({
+    classes: [HABITS_CLASS],
+    window: { title: L("habits.title"), icon: "fa-solid fa-handshake" },
+    position: { width: 520 },
+    content: habitsHTML(),
+    ok: { label: L("habits.close") },
+    rejectClose: false
+  });
+}

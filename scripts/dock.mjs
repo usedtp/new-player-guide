@@ -5,6 +5,7 @@ import { log } from "./diag.mjs";
 import { MODULE_ID } from "./id.mjs";
 import { askAboutMe } from "./about-me.mjs";
 import { guideOn, setGuide } from "./switch.mjs";
+import { openHabits } from "./habits.mjs";
 import { openIdeas, refreshIdeas } from "./ideas.mjs";
 import { POINTER_FLAG, SCENE_ICONS, currentScene, handOffText, pickScene, pointerDue } from "./scene.mjs";
 
@@ -25,6 +26,8 @@ export function dockHTML({ scene = { type: null, goal: "", auto: false }, pointe
       <i class="fa-solid fa-user-pen"></i><span>${esc(L("dock.about"))}</span></button>
     <button type="button" class="npg-ideas-button" data-npg="ideas" title="${esc(L("dock.ideasHint"))}">
       <i class="fa-solid fa-lightbulb"></i><span>${esc(L("dock.ideas"))}</span></button>
+    <button type="button" class="npg-habits-button" data-npg="habits" title="${esc(L("habits.buttonHint"))}">
+      <i class="fa-solid fa-handshake"></i><span>${esc(L("habits.button"))}</span></button>
     <button type="button" class="npg-off" data-npg="off" title="${esc(L("off.hint"))}">
       <i class="fa-solid fa-power-off"></i><span>${esc(L("off.button"))}</span></button>`;
 }
@@ -59,6 +62,7 @@ export function renderDock({ preview = previewing } = {}) {
       if (what === "about") log().guard("about me button", () => askAboutMe(game.user));
       if (what === "scene") log().guard("scene button", async () => { await pickScene(game.user); renderDock(); });
       if (what === "ideas") log().guard("ideas button", () => openIdeas());
+      if (what === "habits") log().guard("habits button", () => openHabits());
       if (what === "off") log().guard("guide off", () => turnOff(game.user));
     });
     doc.body.appendChild(el);

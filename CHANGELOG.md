@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0
+- New "Table habits" button on each player's guide buttons (story 10, "Coach away from bad habits"). It opens a "Good table habits" page with all 14 habits from the design, each as what to try (for example "Let the GM rule now and keep play moving. Note the question and look it up after the session.").
+- Private tips for 3 habits the module can see, shown only to that player as a notification, never in chat, and at most once per habit per session:
+  - Rolling in the open: the player makes their own roll private or blind.
+  - Sharing the spotlight: 5 in-character lines, checks or uses in a row by that player out of combat, with no other player acting.
+  - Failing well: the player's own character drops to 0 Hit Points.
+- Each tip has its own switch in the module settings, set by each player for themselves. Players who enjoy socializing get at most one tip a session. A GM, or a player with the guide off, gets none.
+- The first-session card now points to Table habits.
+- Not built yet (taught on the page only): tips for talking before fighting, staying with the group, taking a chance and staying with the scene. Your turn in combat is left to Flight Plan.
+- Live self-test: new "habits" part with 3 steps.
+
 ## 0.7.0
 - New Turn off button on each player's guide buttons (story 7, "Fade and switch off"). It turns the New Player Guide off for that player only. While it is off nothing shows for them: no buttons, no ideas panel, no cards, no Build on it ideas, no questions on joining. They are told where to turn it back on.
 - About me has a new box, "Turn the New Player Guide off". Players turn the guide back on there (Game Settings, Configure Settings, New Player Guide, About me). The choice is saved on the player's own account, so it follows them to any computer.

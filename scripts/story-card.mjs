@@ -33,7 +33,7 @@ export function storyCardDue(user = game.user) {
 /** The card's HTML: the three-step loop and the line about failing. */
 export function storyCardHTML() {
   const steps = PLAY_LOOP.map(k => `<li>${esc(L(`story.${k}`))}</li>`).join("");
-  return `<div class="npg-story-card"><h3>${esc(L("story.title"))}</h3><ol>${steps}</ol><p>${esc(L("story.fail"))}</p></div>`;
+  return `<div class="npg-story-card"><h3>${esc(L("story.title"))}</h3><ol>${steps}</ol><p>${esc(L("story.fail"))}</p><p>${esc(L("habits.cardLine"))}</p></div>`;
 }
 
 /**
