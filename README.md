@@ -11,6 +11,10 @@ The GM sets nothing and does nothing. Players make every choice themselves.
 - **Scene button:** a large button on the left of each player's screen showing what's happening. It opens three big choices: Talking, Exploring, Fighting. Talking takes an optional one-line goal. A combat with the player's token makes it Fighting on its own and points the player to Flight Plan's bar; when the combat ends it goes back to their own pick. Players new to Foundry get a one-time arrow pointing at it.
 - **What could I do?:** a button that opens ideas for the player's own character in the current scene, written from their sheet (background, species, class, alignment, highest and lowest ability, backstory). Fighting adds a story reminder and a button for Flight Plan's bar.
 
+## Working on it in Claude Code
+
+The design (epic, all 10 stories and which are built) is in [docs/DESIGN.md](docs/DESIGN.md); what earlier builds learned is in [docs/LEARNINGS.md](docs/LEARNINGS.md). Read both before building the next story.
+
 ## Settings
 | Key | Label | Type | Default |
 | --- | --- | --- | --- |
