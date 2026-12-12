@@ -13,7 +13,7 @@ Design by Mick Kitor, 2026-12-12. Same framework as the other usedtp modules (us
 | 6. Copy for my AI | Not started |
 | 7. Fade and switch off | Not started |
 | 8. Use my own AI (optional) | Not started |
-| 9. Yes, and | Not started |
+| 9. Yes, and | Built, 0.6.0 |
 | 10. Coach away from bad habits | Not started |
 
 Suggested build order for the rest: 4, 5, 9, 10, 7, 6, 8.

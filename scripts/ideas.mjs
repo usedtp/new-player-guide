@@ -6,6 +6,7 @@ import { log } from "./diag.mjs";
 import { ABILITIES, BACKSTORY_QUOTE_MAX, IDEAS, PERSONALITY_WORDS, SKILL_ABILITY } from "./rules-data.mjs";
 import { getProfile } from "./profile.mjs";
 import { currentScene } from "./scene.mjs";
+import { buildOnHTML, getBuildOn } from "./build-on.mjs";
 
 export const IDEAS_ID = "npg-ideas";
 const L = key => game.i18n.localize(`NPG.${key}`);
@@ -120,10 +121,10 @@ function howHTML(idea, profile) {
  * The panel's HTML for a scene (what currentScene returns) and a summary (null: no character). picked: the key of the
  * idea the player chose, to show how to do it; profile: the player's About me answers.
  */
-export function ideasHTML(scene, s, { picked = null, profile = null } = {}) {
+export function ideasHTML(scene, s, { picked = null, profile = null, buildOn = null } = {}) {
   if (!s) return `<p class="npg-empty">${esc(L("ideas.noCharacter"))}</p>`;
   const who = [s.background, s.species, s.cls, s.alignment].filter(Boolean).join(", ");
-  const head = `<p class="npg-who"><strong>${esc(s.name)}</strong>${who ? `: ${esc(who)}` : ""}</p>`;
+  const head = `<p class="npg-who"><strong>${esc(s.name)}</strong>${who ? `: ${esc(who)}` : ""}</p>${buildOnHTML(buildOn)}`;
   if (!scene?.type) return `${head}<p class="npg-empty">${esc(L("ideas.noScene"))}</p>`;
   const parts = [head, `<p class="npg-scene-line">${esc(F("ideas.sceneIs", { scene: L(`scene.${scene.type}.name`) }))}</p>`];
   if (scene.type === "talking" && scene.goal) parts.push(`<p class="npg-goal">${esc(F("ideas.goal", { goal: scene.goal }))}</p>`);
@@ -170,7 +171,7 @@ export function ideasAppClass() {
     };
     async _renderHTML() {
       const actor = shown.actor ?? pickCharacter(game.user);
-      return ideasHTML(shown.scene ?? currentScene(game.user), summarize(actor), { picked, profile: shown.profile ?? getProfile(game.user) });
+      return ideasHTML(shown.scene ?? currentScene(game.user), summarize(actor), { picked, profile: shown.profile ?? getProfile(game.user), buildOn: getBuildOn() });
     }
     _replaceHTML(result, content) { content.innerHTML = result; }
     _onFirstRender() {

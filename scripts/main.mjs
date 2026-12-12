@@ -10,6 +10,7 @@ import { currentScene, getPick, pickScene } from "./scene.mjs";
 import { ideaList, openIdeas, refreshIdeas, summarize } from "./ideas.mjs";
 import { showStoryCard } from "./story-card.mjs";
 import { suite } from "./selftest.mjs";
+import { receiveAction } from "./build-on.mjs";
 
 let AboutMeMenu = null;
 /**
@@ -76,6 +77,11 @@ Hooks.on("updateUser", (user, changes) => {
 // started combat, their own pick otherwise). Every client redraws its own dock; nothing is written.
 const redraw = () => log().guard("dock redraw", () => { if (globalThis.document?.getElementById?.("npg-dock")) renderDock(); });
 for (const hook of ["createCombat", "updateCombat", "deleteCombat", "createCombatant", "deleteCombatant"]) Hooks.on(hook, redraw);
+
+// Another player's character acted out of combat: this player's panel shows one Build on it idea (story 9).
+Hooks.on("createChatMessage", message => log().guard("build on it", async () => {
+  if (await receiveAction(message)) refreshIdeas();
+}));
 
 // The sheet changed (a backstory added, a score raised): an open ideas panel follows.
 for (const hook of ["updateActor", "createItem", "deleteItem", "updateItem"]) Hooks.on(hook, () => log().guard("ideas refresh", refreshIdeas));

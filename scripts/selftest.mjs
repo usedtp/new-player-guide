@@ -9,6 +9,9 @@
  * steps pick an idea and check the how-to steps for three sets of About me answers (passed in, not saved).
  * "story-card" (story 5) checks who gets the "It's a story, not a win" card and when, then posts the real card to
  * the GM alone, checks it in the chat log and deletes it. The GM's own session and note are not touched.
+ * "build-on" (story 9) makes real dnd5e messages for a test character (an in-character line, an ability check, a
+ * skill check and a 2024 spell, whispered to the GM and deleted after) and checks each counts as an act, then shows a
+ * Build on it idea in the real panel, the 3-in-a-row stop and the Yes, and / No, but card.
  */
 import { MODULE_ID } from "./id.mjs";
 import { ABOUT_ME_CLASS, askAboutMe } from "./about-me.mjs";
@@ -17,6 +20,7 @@ import { PROFILE_FLAG, getProfile, hintStyle, shouldAsk } from "./profile.mjs";
 import { DOCK_ID, removeDock, renderDock } from "./dock.mjs";
 import { PLAY_KINDS, SCENES } from "./rules-data.mjs";
 import { IDEAS_ID, openIdeas } from "./ideas.mjs";
+import { actionKind, actorInCombat, buildOnIdea, nextStreak, setBuildOn, showYesAndCard, yesAndDue } from "./build-on.mjs";
 import { STORY_FLAG, cardDue, showStoryCard, storyCardDue, storyCardHTML } from "./story-card.mjs";
 import { PICK_CLASS, POINTER_FLAG, SCENE_FLAG, countOnlyCombats, currentScene, getPick, handOffText } from "./scene.mjs";
 
@@ -125,6 +129,7 @@ export async function suite(t) {
   await t.feature("scene", () => sceneFeature(t, user));
   await t.feature("ideas", () => ideasFeature(t));
   await t.feature("story-card", () => storyCardFeature(t, user));
+  await t.feature("build-on", () => buildOnFeature(t, user));
 }
 
 /** Story 3: the ideas panel, written from a test character's sheet, for each scene. */
@@ -333,6 +338,76 @@ async function storyCardFeature(t, user) {
     } finally {
       Hooks.off("renderChatMessageHTML", hook);
     }
+    await msg.delete();
+  });
+}
+
+/** Story 9: "Yes, and". */
+async function buildOnFeature(t, user) {
+  let actor = null;
+  t.restore.push(() => setBuildOn(null));
+
+  await t.step("real dnd5e messages count as acts: an in-character line, an ability check, a skill check and a spell", async () => {
+    actor = await t.actor({ name: "Test Scout", type: "character", prototypeToken: { actorLink: true } });
+    const made = [];
+    const hook = Hooks.on("createChatMessage", m => { if (m.speaker?.actor === actor.id) made.push(m); });
+    const self = { rollMode: CONST.DICE_ROLL_MODES?.SELF ?? "selfroll" };
+    const seen = () => made.map(m => `${m.type ?? "?"}:${actionKind(m) ?? "none"}`).join(", ");
+    try {
+      await ChatMessage.create({
+        content: "We should find the old library.", style: CONST.CHAT_MESSAGE_STYLES?.IC ?? 2,
+        speaker: ChatMessage.getSpeaker({ actor }), whisper: [user.id]
+      });
+      await actor.rollAbilityCheck({ ability: "int" }, { configure: false }, self);
+      await actor.rollSkill({ skill: "prc" }, { configure: false }, self);
+      const spells = game.packs.get("dnd5e.spells24") ? await t.items(actor, "dnd5e.spells24", ["Light"]) : [];
+      if (spells[0]) await spells[0].system.activities?.contents?.[0]?.use?.({ consume: false }, { configure: false }, self);
+      await t.until(() => made.length >= (spells[0] ? 4 : 3), () => `the messages (seen: ${seen()})`);
+      const kinds = made.map(m => actionKind(m));
+      t.ok(kinds.includes("chat"), `an in-character line (seen: ${seen()})`);
+      t.ok(kinds.filter(k => k === "check").length >= 2, `an ability check and a skill check (seen: ${seen()})`);
+      if (spells[0]) t.ok(kinds.includes("spell"), `the Light spell (seen: ${seen()})`);
+    } finally {
+      Hooks.off("createChatMessage", hook);
+      for (const m of made) await game.messages.get(m.id)?.delete();
+    }
+  });
+
+  await t.step("every Build on it idea accepts the act: Yes, and, never a no, a correction or an undo", async () => {
+    for (const kind of ["chat", "check", "item", "spell"]) {
+      const { text } = buildOnIdea({ kind, name: "Test Scout" });
+      t.ok(/Yes, and:/.test(text), `${kind}: says Yes, and`);
+      t.ok(!/\b(no|not|don't|instead|stop|wrong|undo|cancel|correct|question|but|why)\b/i.test(text), `${kind}: accepts it (${text})`);
+    }
+  });
+
+  await t.step("another player's act out of combat shows one Build on it idea in the panel; an act in combat does not", async () => {
+    const panel = () => globalThis.document.getElementById(IDEAS_ID);
+    setBuildOn({ from: "test-player", kind: "check", name: "Test Scout", actorId: actor?.id, other: true });
+    await openIdeas({ actor, scene: { type: "exploring", goal: "" } });
+    await t.until(() => panel()?.querySelectorAll(".npg-build-on").length === 1, "one Build on it idea in the panel");
+    t.ok(panel().textContent.includes("Help action"), "a check gets the Help action");
+    setBuildOn(null);
+    await foundry.applications.instances?.get?.(IDEAS_ID)?.close?.();
+    t.ok(actorInCombat("a1", [{ started: true, combatants: [{ actorId: "a1" }] }]), "a character in a started combat");
+    t.ok(!actorInCombat("a1", [{ started: false, round: 0, combatants: [{ actorId: "a1" }] }]), "a combat not started yet does not count");
+  });
+
+  await t.step("3 Build on it ideas in a row from the same player, then none until someone else acts", async () => {
+    let run = null;
+    const shown = ["p2", "p2", "p2", "p2", "p3", "p2"].map(from => { const n = nextStreak(run, from); run = n.streak; return n.show; });
+    t.equal(JSON.stringify(shown), JSON.stringify([true, true, true, false, true, true]), "shown per act");
+  });
+
+  await t.step("a player new to D&D gets one Yes, and / No, but card, seen only by them; others and a GM never", async () => {
+    t.ok(yesAndDue({ dnd: "new" }), "new to D&D: due");
+    t.ok(!yesAndDue({ dnd: "new", seen: true }), "only once");
+    for (const dnd of ["some", "lots", null]) t.ok(!yesAndDue({ dnd }), `not for D&D experience ${dnd ?? "not answered"}`);
+    t.ok(!yesAndDue({ dnd: "new", gm: true }), "never a GM");
+    const msg = await showYesAndCard(user, { force: true });
+    t.restore.push(() => msg && game.messages.get(msg.id)?.delete());
+    t.equal(JSON.stringify([...(msg.whisper ?? [])]), JSON.stringify([user.id]), "whispered to that player alone");
+    t.ok(/accept what the other players add/.test(msg.content) && /another way forward instead of just saying no/.test(msg.content), "explains Yes, and and No, but");
     await msg.delete();
   });
 }

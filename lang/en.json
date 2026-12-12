@@ -197,6 +197,25 @@
       "you": "You say what your character does. Talk as them, or just describe it.",
       "result": "The DM tells you what happens. Sometimes they ask you to roll first.",
       "fail": "There is no winning. Failing a roll can make a better story, so enjoy it and play your character."
+    },
+    "build": {
+      "title": "Build on it",
+      "did": {
+        "chat": "just spoke up",
+        "check": "just tried something that took a roll",
+        "item": "just used something",
+        "spell": "just cast a spell"
+      },
+      "react": "{name} {did}. Yes, and: answer them in character. How does your character feel about it, and what do they say?",
+      "help": "{name} {did}. Yes, and: help them with the Help action, so they have Advantage on their next try, and say how your character pitches in.",
+      "detail": "{name} {did}. Yes, and: add a detail that fits, like what your character notices or how they react to it, and tell the GM.",
+      "card": {
+        "title": "Yes, and. No, but.",
+        "yesName": "Yes, and:",
+        "yes": "accept what the other players add to the story, then build on it.",
+        "noName": "No, but:",
+        "no": "if your character disagrees, offer another way forward instead of just saying no."
+      }
     }
   }
 }
