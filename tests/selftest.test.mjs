@@ -27,16 +27,17 @@ function fakeKit() {
   };
 }
 
-test("the self-test covers every acceptance criterion of stories 1 and 2 and puts the GM's own flags back", async () => {
+test("the self-test covers every acceptance criterion of stories 1, 2 and 3 and puts the GM's own flags back", async () => {
   const gm = game.users.get("gm1");
   await gm.setFlag(MODULE, "profile", { dnd: "lots", foundry: "lots", likes: ["fighting"] });
   await gm.setFlag(MODULE, "scene", { type: "exploring", goal: "" });
   const t = fakeKit();
   await suite(t);
   for (const fn of t.restore.reverse()) await fn();
-  assert.deepEqual([...new Set(t.steps.map(s => s.feature))], ["about-me", "scene"]);
+  assert.deepEqual([...new Set(t.steps.map(s => s.feature))], ["about-me", "scene", "ideas"]);
   assert.equal(t.steps.filter(s => s.feature === "about-me").length, 6);
   assert.equal(t.steps.filter(s => s.feature === "scene").length, 4);
+  assert.equal(t.steps.filter(s => s.feature === "ideas").length, 6);
   assert.ok(t.steps.find(s => /socializing/.test(s.name)).pass, "the pure hint rule passes on the mock");
   assert.deepEqual(gm.getFlag(MODULE, "profile"), { dnd: "lots", foundry: "lots", likes: ["fighting"] });
   assert.deepEqual(gm.getFlag(MODULE, "scene"), { type: "exploring", goal: "" });
@@ -57,4 +58,36 @@ test("a combat already running in the world: the scene part is reported as not r
   assert.equal(sceneSteps.length, 1);
   assert.match(sceneSteps[0].error, /not run: a combat is running/);
   await combat.delete();
+});
+
+test("the ideas part passes end to end on the mock: panel per scene, the test character's sheet, backstory and 2014 item", async () => {
+  const { ideasAppClass, IDEAS_ID, openIdeas } = await import("../scripts/ideas.mjs");
+  const App = ideasAppClass();
+  let html = "";
+  const plain = s => s.replace(/<[^>]*>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, "\"");
+  const items = () => [...html.matchAll(/<li data-idea="(\w+)">([^<]*)<\/li>/g)].map(m => ({ dataset: { idea: m[1] }, textContent: plain(m[2]) }));
+  const panel = {
+    get textContent() { return plain(html); },
+    querySelectorAll: sel => (sel.includes("li") ? items() : []),
+    querySelector: sel => (sel.includes("li") ? items()[0] : sel.includes("flight-plan") ? (/data-npg="flight-plan"/.test(html) ? {} : null) : null)
+  };
+  // KIT-GAP: the kit's ApplicationV2 draws nothing; here a render keeps the panel's HTML and registers the window.
+  const render = App.prototype.render;
+  foundry.applications.instances = new Map();
+  App.prototype.render = async function (o) { html = await this._renderHTML(); foundry.applications.instances.set(IDEAS_ID, this); return render.call(this, o); };
+  const getById = document.getElementById;
+  document.getElementById = id => (id === IDEAS_ID ? (html ? panel : null) : getById(id));
+  const t = fakeKit();
+  t.press = async sel => { if (/ideas/.test(sel)) return openIdeas(); throw new Error(`no page to press ${sel}`); };
+  t.actor = async data => env.actor(data);
+  try {
+    await suite(t);
+    for (const fn of t.restore.reverse()) await fn();
+  } finally {
+    App.prototype.render = render;
+    document.getElementById = getById;
+  }
+  const ideas = t.steps.filter(s => s.feature === "ideas");
+  assert.equal(ideas.length, 6);
+  assert.deepEqual(ideas.filter(s => !s.pass).map(s => `${s.name}: ${s.error}`), []);
 });

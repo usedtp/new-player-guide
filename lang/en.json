@@ -57,7 +57,9 @@
       "aboutHint": "Change your answers about how much you've played and what you enjoy.",
       "sceneTitle": "Pick what's happening: Talking, Exploring or Fighting",
       "sceneHint": "Press to pick what's happening",
-      "pointer": "Not sure what to do? Press this to pick what's happening in the scene."
+      "pointer": "Not sure what to do? Press this to pick what's happening in the scene.",
+      "ideas": "What could I do?",
+      "ideasHint": "Ideas for your character in this scene, from your character sheet."
     },
     "menu": {
       "aboutMe": {
@@ -101,6 +103,48 @@
       "handOffNoPlan": "Fighting: on your turn, tell the GM what your character does.",
       "short": "Use Flight Plan's bar at the bottom of your screen",
       "shortNoPlan": "On your turn, tell the GM what your character does"
+    },
+    "ability": {
+      "str": "Strength",
+      "dex": "Dexterity",
+      "con": "Constitution",
+      "int": "Intelligence",
+      "wis": "Wisdom",
+      "cha": "Charisma"
+    },
+    "idea": {
+      "learn": "Your character might ask questions and listen, to find out what this person wants before asking for anything.",
+      "trust": "Your character might win their trust by offering something first: help, news or a kind word.",
+      "persuade": "Your character might make an honest case for what your group needs.",
+      "mislead": "Your character might tell them something untrue to get their way, and live with what happens if it comes out.",
+      "watch": "Your character might stay quiet and watch how this person reacts to the others.",
+      "look": "Your character might look around carefully for anything hidden or out of place.",
+      "study": "Your character might study something here before anyone touches it: a carving, a book, a strange mark.",
+      "use": "Your character might use or try something here: open, climb, push, light or move it.",
+      "help": "Your character might help a friend with what they are trying, so they have a better chance.",
+      "protect": "Your character might stand between the danger and someone who needs protecting.",
+      "clever": "Your character might look for something in the area to use: a door, a ledge, a rope.",
+      "parley": "Your character might call out to the enemy. Maybe this fight can end without more harm.",
+      "finish": "Your character might go straight at the biggest threat to end the fight fast."
+    },
+    "ideas": {
+      "title": "What could my character do?",
+      "noCharacter": "No character is linked to you yet. Right-click your name in the player list, choose User Configuration, and pick your character.",
+      "noScene": "Pick what's happening first, with the big scene button on the left of your screen.",
+      "sceneIs": "Scene: {scene}. Some ideas for who your character is:",
+      "goal": "Your goal: {goal}",
+      "reminder": "It's a story, not a win. What does your character want from this fight? Flight Plan's bar shows how to do it on your turn.",
+      "showPlan": "Show Flight Plan's bar",
+      "planWhere": "Flight Plan's bar is at the bottom of your screen during combat. Shift+F shows it if it is hidden.",
+      "backstory": "From your backstory: \"{quote}\" What would that person do here?",
+      "noBackstory": "Add a backstory on your character sheet (Biography) and these ideas can draw on it.",
+      "open": {
+        "highWho": "You're {a} {who} with high {ability} ({word}).",
+        "high": "Your high {ability} helps here.",
+        "low": "Your {ability} is low, so your character may feel {word} here. That can make a good story.",
+        "cls": "You're {a} {who}.",
+        "goodLie": "As a {alignment} character, a lie may not come easily."
+      }
     }
   }
 }

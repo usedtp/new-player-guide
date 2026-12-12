@@ -4,6 +4,8 @@
  * put back afterwards, and no other user's data is touched. Players are never asked anything during the run.
  * "scene" (story 2) drives the real scene button and choice window, then starts a combat on a hidden test scene with
  * a test character the GM owns, and checks the button switches to Fighting and back. Its picks are put back too.
+ * "ideas" (story 3) opens the real ideas panel from the dock and shows it for a test character (a 2024 Sage Elf
+ * Wizard, high Intelligence, low Strength) in each scene, then edits that test character's backstory.
  */
 import { MODULE_ID } from "./id.mjs";
 import { ABOUT_ME_CLASS, askAboutMe } from "./about-me.mjs";
@@ -11,6 +13,7 @@ import { answerRows, answersHTML } from "./answers.mjs";
 import { PROFILE_FLAG, getProfile, hintStyle, shouldAsk } from "./profile.mjs";
 import { DOCK_ID, removeDock, renderDock } from "./dock.mjs";
 import { PLAY_KINDS, SCENES } from "./rules-data.mjs";
+import { IDEAS_ID, openIdeas } from "./ideas.mjs";
 import { PICK_CLASS, POINTER_FLAG, SCENE_FLAG, currentScene, getPick, handOffText } from "./scene.mjs";
 
 const WINDOW = `.${ABOUT_ME_CLASS}`;
@@ -31,6 +34,7 @@ export async function suite(t) {
   const before = Object.fromEntries(flags.map(f => [f, user.getFlag(MODULE_ID, f)]));
   t.restore.push(async () => {
     removeDock();
+    await foundry.applications.instances?.get?.(IDEAS_ID)?.close?.();
     for (const el of globalThis.document.querySelectorAll(`${WINDOW}, .${PICK_CLASS}`)) el.querySelector('[data-action="close"]')?.click();
     for (const f of flags) {
       if (before[f] === undefined) await user.unsetFlag(MODULE_ID, f);
@@ -111,6 +115,73 @@ export async function suite(t) {
   });
 
   await t.feature("scene", () => sceneFeature(t, user));
+  await t.feature("ideas", () => ideasFeature(t));
+}
+
+/** Story 3: the ideas panel, written from a test character's sheet, for each scene. */
+async function ideasFeature(t) {
+  const panel = () => globalThis.document.getElementById(IDEAS_ID);
+  const keys = () => [...(panel()?.querySelectorAll(".npg-idea-list li") ?? [])].map(li => li.dataset.idea);
+  const text = () => panel()?.textContent ?? "";
+  const scene = (type, goal = "") => ({ type, goal, auto: type === "fighting" });
+  let actor = null;
+  const show = async (type, goal) => {
+    await openIdeas({ actor, scene: scene(type, goal) });
+    return t.until(() => keys().length > 0 && text().includes(game.i18n.localize(`NPG.scene.${type}.name`)), `the panel shows ${type}`);
+  };
+
+  await t.step("the dock's What could I do? button opens the ideas panel", async () => {
+    renderDock({ preview: true });
+    await t.press(`#${DOCK_ID} [data-npg="ideas"]`, { label: "What could I do?" });
+    await t.until(() => panel(), "the ideas panel");
+    actor = await t.actor({
+      name: "Test Sage", type: "character",
+      system: {
+        abilities: { str: { value: 8 }, dex: { value: 14 }, con: { value: 12 }, int: { value: 16 }, wis: { value: 13 }, cha: { value: 10 } },
+        details: { alignment: "Neutral Good" }
+      },
+      items: [
+        { name: "Wizard", type: "class", system: { levels: 3, source: { rules: "2024" } } },
+        { name: "Elf", type: "race", system: { source: { rules: "2024" } } },
+        { name: "Sage", type: "background", system: { source: { rules: "2024" } } },
+        { name: "Test Old Class", type: "class", system: { levels: 1, source: { rules: "2014" } } }
+      ]
+    });
+  });
+
+  await t.step("Exploring: look around, study, use or try, help; the Sage with high Intelligence studies first", async () => {
+    await show("exploring");
+    t.equal(keys().join(","), "study,look,use,help", "ideas in order");
+    const first = panel().querySelector(".npg-idea-list li").textContent;
+    t.ok(first.includes("Sage") && first.includes("Intelligence"), `the first idea reads the sheet: "${first}"`);
+  });
+
+  await t.step("Talking: 3 to 5 ideas (learn, win trust, persuade, mislead, watch) and the player's goal", async () => {
+    await show("talking", "get past the guard");
+    t.equal([...keys()].sort().join(","), "learn,mislead,persuade,trust,watch", "the five talking ideas");
+    t.ok(text().includes("get past the guard"), "the goal is shown");
+    t.ok(text().includes("a lie may not come easily"), "the Neutral Good alignment shapes the mislead idea");
+  });
+
+  await t.step("Fighting: the story reminder, Flight Plan's bar and character ideas on top", async () => {
+    await show("fighting");
+    t.ok(text().includes("It's a story, not a win"), "story reminder");
+    if (game.modules.get("flight-plan")?.active) t.ok(panel().querySelector('[data-npg="flight-plan"]'), "Show Flight Plan's bar button");
+    t.equal(keys().length, 4, "four character ideas");
+  });
+
+  await t.step("no backstory: one line suggests adding one; once added, the panel quotes it", async () => {
+    t.ok(text().includes("Add a backstory"), "the add-a-backstory line");
+    await actor.update({ "system.details.biography.value": "<p>Raised among old books after a fire. Later left.</p>" });
+    await t.until(() => text().includes("Raised among old books after a fire."), () => `the backstory quoted (now "${panel()?.querySelector(".npg-backstory")?.textContent}")`);
+  });
+
+  await t.step("a 2014 item on the sheet is never named", async () => {
+    await show("exploring");
+    t.ok(!text().includes("Test Old Class"), "the 2014 test class is not in the panel");
+    t.ok(text().includes("Wizard"), "the 2024 class is");
+  });
+  removeDock();
 }
 
 /** Story 2: the scene button, the choices, combat switching to Fighting and back, and the first-time pointer. */

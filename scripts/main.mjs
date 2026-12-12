@@ -7,6 +7,7 @@ import { answerRows, answersAppClass } from "./answers.mjs";
 import { getProfile, hintStyle } from "./profile.mjs";
 import { removeDock, renderDock } from "./dock.mjs";
 import { currentScene, getPick, pickScene } from "./scene.mjs";
+import { ideaList, openIdeas, refreshIdeas, summarize } from "./ideas.mjs";
 import { suite } from "./selftest.mjs";
 
 /** The settings menu entry for players: opens the About me window. Foundry calls render() on a new instance. */
@@ -39,7 +40,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => log().guard("ready", async () => {
   log().info("ready", { gm: game.user.isGM });
   game.modules.get(MODULE_ID).api = {
-    askAboutMe, getProfile, hintStyle, answerRows, pickScene, getPick, currentScene,
+    askAboutMe, getProfile, hintStyle, answerRows, pickScene, getPick, currentScene, openIdeas, ideaList, summarize,
     showDock: options => renderDock(options), removeDock
   };
   try {
@@ -60,3 +61,6 @@ Hooks.on("updateUser", (user, changes) => {
 // started combat, their own pick otherwise). Every client redraws its own dock; nothing is written.
 const redraw = () => log().guard("dock redraw", () => { if (globalThis.document?.getElementById?.("npg-dock")) renderDock(); });
 for (const hook of ["createCombat", "updateCombat", "deleteCombat", "createCombatant", "deleteCombatant"]) Hooks.on(hook, redraw);
+
+// The sheet changed (a backstory added, a score raised): an open ideas panel follows.
+for (const hook of ["updateActor", "createItem", "deleteItem", "updateItem"]) Hooks.on(hook, () => log().guard("ideas refresh", refreshIdeas));
