@@ -95,3 +95,13 @@ test("taking a chance: 3 Perception or Investigation checks in a row by this pla
   await check("prc"); await check("prc"); await check("inv"); await env.settle();
   assert.deepEqual(env.notes.map(n => n.message), ["Checking again and again slows the story. What bold thing could your character try now?"]);
 });
+
+test("staying with the scene: 8 acts by other players while this player's character does nothing get the tip", async () => {
+  for (let i = 0; i < 7; i++) await said(scout, "p2");
+  await said(sage, "p1");
+  for (let i = 0; i < 7; i++) await said(scout, "p2");
+  await env.settle();
+  assert.equal(env.notes.length, 0, "own act starts the count again");
+  await said(scout, "p2"); await env.settle();
+  assert.deepEqual(env.notes.map(n => n.message), ["The scene is moving. What is your character doing right now?"]);
+});

@@ -1,4 +1,4 @@
-// "Coach away from bad habits" (story 10). Five habits the module can see get a private nudge: talking before fighting
+// "Coach away from bad habits" (story 10). Six habits (staying with the scene: 8 acts by other players while this player's character does nothing) the module can see get a private nudge: talking before fighting
 // (an own attack while a friendly token is targeted), taking a chance (3 own Perception or Investigation checks in a row), hidden dice (a
 // player's own roll made private or blind), failing well (their character drops to 0 Hit Points) and the spotlight (one player's character acting again and again out of combat while
 // no other player's does). The other habits are taught in the "Good table habits" page and the first-session card.
@@ -8,7 +8,7 @@
 import { log } from "./diag.mjs";
 import { MODULE_ID } from "./id.mjs";
 import { getProfile } from "./profile.mjs";
-import { HABITS, LIGHT_HINTS_FOR, SEARCH_RUN, SEARCH_SKILLS, SPOTLIGHT_RUN } from "./rules-data.mjs";
+import { HABITS, IDLE_RUN, LIGHT_HINTS_FOR, SEARCH_RUN, SEARCH_SKILLS, SPOTLIGHT_RUN } from "./rules-data.mjs";
 import { guideOn } from "./switch.mjs";
 
 const L = key => game.i18n.localize(`NPG.${key}`);
@@ -51,11 +51,18 @@ export function searchRun({ mine, search, act }, n) {
   return act ? 0 : (n ?? 0);
 }
 
+/** The count of other players' acts since this player's own last act. Pure. */
+export function idleRun({ mine, act }, n) {
+  if (!act) return n ?? 0;
+  return mine ? 0 : (n ?? 0) + 1;
+}
+
 let shown = [];
+let idle = 0;
 let run = 0;
 let searches = 0;
 /** A new session (tests only). */
-export function resetTips() { shown = []; run = 0; searches = 0; }
+export function resetTips() { shown = []; run = 0; searches = 0; idle = 0; }
 
 /** A chat message arrived in this player's browser: a private tip if it shows a habit. Returns the habit or null. */
 export function watchHabits(message, act, me = game.user) {
@@ -64,6 +71,12 @@ export function watchHabits(message, act, me = game.user) {
   const mine = (author?.id ?? message?.author) === me.id;
   const hidden = !!message?.blind || (message?.whisper?.length ?? 0) > 0;
   const roll = message?.flags?.dnd5e?.roll ?? {};
+  idle = idleRun({ mine, act: !!act }, idle);
+  if (idle >= IDLE_RUN) {
+    idle = 0;
+    const given = giveTip("distracted", me);
+    if (given) return given;
+  }
   if (attackOnFriend({ mine, attack: roll.type === "attack", targets: [...(me.targets ?? [])].map(t => t.document?.disposition ?? t.disposition) })) {
     const given = giveTip("murderhobo", me);
     if (given) return given;
