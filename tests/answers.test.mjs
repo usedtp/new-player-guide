@@ -19,6 +19,7 @@ test("the GM's settings have a Player answers menu for GMs only, and players get
   assert.equal(answers.type, answersAppClass());
   const about = game.settings.menus.get(`${MODULE}.aboutMe`);
   assert.equal(about.restricted, false);
+  for (const m of [answers, about]) assert.ok(m.type.prototype instanceof foundry.applications.api.ApplicationV2, "Foundry takes only an ApplicationV2 subclass as a menu type");
 });
 
 test("one row per player, GMs left out, with what each answered", async () => {

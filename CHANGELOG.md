@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+- Fixed: the GM's "Player answers" entry and the players' "About me" entry were missing from the module's settings. Foundry refused the About me entry because it was not a Foundry window type, and that error stopped the GM's entry being added too. Both are added now, each on its own, so one can never take the other with it.
+- Self-test: the About me reopen step now waits for the saved window to close and uses the new window. It had changed the answer in the old window while it was closing, so nothing was saved.
+- Self-test: the scene steps now run even when a combat is going in the world. They count only their own test combat and leave the world's combat alone.
+
 ## 0.3.0
 - New "What could I do?" button on each player's screen opens a panel of ideas for their own character in the current scene, best fit first.
 - Talking: five ideas (learn what they want, win their trust, persuade, mislead, stay quiet and watch), with the player's goal shown if they typed one. Exploring: look around, study something, use or try something, help a friend (the Search, Study, Utilize and Help actions of the 2024 Player's Handbook).

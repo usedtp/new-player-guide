@@ -44,7 +44,7 @@ test("the self-test covers every acceptance criterion of stories 1, 2 and 3 and 
   assert.equal(gm.getFlag(MODULE, "pointerShown"), undefined);
 });
 
-test("a combat already running in the world: the scene part is reported as not run, never as a fail of the module", async () => {
+test("a combat already running in the world: the scene part still runs, on its own test combat, and leaves the world's combat alone", async () => {
   const s = env.scene({ view: false });
   const actor = env.actor({ name: "Test Fighter", owners: [] });
   const token = env.token(s, actor);
@@ -55,9 +55,22 @@ test("a combat already running in the world: the scene part is reported as not r
   await suite(t);
   for (const fn of t.restore.reverse()) await fn();
   const sceneSteps = t.steps.filter(x => x.feature === "scene");
-  assert.equal(sceneSteps.length, 1);
-  assert.match(sceneSteps[0].error, /not run: a combat is running/);
+  assert.equal(sceneSteps.length, 4, "all four scene steps ran");
+  assert.ok(!sceneSteps.some(x => /not run/.test(x.error ?? "")), "none reported as not run");
+  assert.ok(combat.started || combat.round > 0, "the world's combat is still running");
+  const { currentScene } = await import("../scripts/scene.mjs");
+  assert.equal(currentScene(game.user).type, "fighting", "after the run, real combats count again");
   await combat.delete();
+});
+
+test("the About me steps use the newest About me window, not one still closing after Save", async () => {
+  const { aboutWindow } = await import("../scripts/selftest.mjs");
+  const closing = { id: "old" }, fresh = { id: "new" };
+  const qsa = document.querySelectorAll;
+  document.querySelectorAll = sel => (sel === ".npg-about-me" ? [closing, fresh] : []);
+  try {
+    assert.equal(await aboutWindow(fakeKit()), fresh);
+  } finally { document.querySelectorAll = qsa; }
 });
 
 test("the ideas part passes end to end on the mock: panel per scene, the test character's sheet, backstory and 2014 item", async () => {

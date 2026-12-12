@@ -14,7 +14,7 @@ import { PROFILE_FLAG, getProfile, hintStyle, shouldAsk } from "./profile.mjs";
 import { DOCK_ID, removeDock, renderDock } from "./dock.mjs";
 import { PLAY_KINDS, SCENES } from "./rules-data.mjs";
 import { IDEAS_ID, openIdeas } from "./ideas.mjs";
-import { PICK_CLASS, POINTER_FLAG, SCENE_FLAG, currentScene, getPick, handOffText } from "./scene.mjs";
+import { PICK_CLASS, POINTER_FLAG, SCENE_FLAG, countOnlyCombats, currentScene, getPick, handOffText } from "./scene.mjs";
 
 const WINDOW = `.${ABOUT_ME_CLASS}`;
 const field = (root, name, value) => root.querySelector(`input[name="${name}"]${value ? `[value="${value}"]` : ""}`);
@@ -23,9 +23,12 @@ const tick = (input, on = true) => {
   input.dispatchEvent(new Event("change", { bubbles: true }));
 };
 
-/** The About me window once it is on the page. */
-async function aboutWindow(t) {
-  return t.until(() => globalThis.document.querySelector(WINDOW), "the About me window");
+/**
+ * The About me window once it is on the page: the newest one. A saved window stays on the page for a moment while it
+ * closes, so a window reopened at once is not the first match.
+ */
+export async function aboutWindow(t) {
+  return t.until(() => [...globalThis.document.querySelectorAll(WINDOW)].filter(el => el.isConnected !== false).at(-1), "the About me window");
 }
 
 export async function suite(t) {
@@ -74,6 +77,7 @@ export async function suite(t) {
       const stored = getProfile(user);
       t.equal(JSON.stringify(saved), JSON.stringify(stored), "the window's answer and the stored answers");
       t.equal(JSON.stringify(stored), JSON.stringify({ dnd: "new", foundry: "some", likes: ["acting", "exploring"] }), "stored answers");
+      await t.until(() => !globalThis.document.querySelector(WINDOW), "the saved window closed");
     });
 
     await t.step("the About me button reopens the window with the answers ticked, and a change is saved", async () => {
@@ -189,10 +193,10 @@ async function sceneFeature(t, user) {
   const dockEl = () => globalThis.document.getElementById(DOCK_ID);
   const sceneButton = () => dockEl()?.querySelector('[data-npg="scene"]');
   // The GM owns every token, so a combat already running in the world would make the GM "in combat" from the start.
-  if (currentScene(user).auto) {
-    await t.step("scene steps", () => t.notRun("a combat is running in this world; the scene steps need none running"));
-    return;
-  }
+  // These steps count only the test's own combat; the world's combats are left alone.
+  const mine = new Set();
+  countOnlyCombats(mine);
+  t.restore.push(() => countOnlyCombats(null));
 
   await t.step("a player new to Foundry sees a large scene button with an arrow and one sentence, the first time only", async () => {
     await user.setFlag(MODULE_ID, PROFILE_FLAG, { dnd: "new", foundry: "new", likes: [] });
@@ -229,6 +233,7 @@ async function sceneFeature(t, user) {
     const actor = await t.actor({ name: "Test Fighter", type: "character", prototypeToken: { actorLink: true } });
     const token = await t.token(actor, { x: 200, y: 200 });
     const combat = await t.combat([token]);
+    mine.add(combat.id);
     await t.until(() => currentScene(user).type === "fighting", () => `scene is Fighting (now ${JSON.stringify(currentScene(user))})`);
     await t.until(() => sceneButton()?.textContent.includes(handOffText({ short: true })), () => `button hands over (now "${sceneButton()?.textContent.trim()}")`);
     if (game.modules.get("flight-plan")?.active) t.ok(handOffText().includes("Flight Plan"), "the hand-off names Flight Plan's bar");

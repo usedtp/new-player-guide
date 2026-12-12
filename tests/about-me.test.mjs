@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { setup, MODULE } from "./helpers/env.mjs";
 
 const env = setup();
-const { AboutMeMenu } = await import("../scripts/main.mjs");
+const { aboutMeMenuClass } = await import("../scripts/main.mjs");
+const AboutMeMenu = aboutMeMenuClass();
 const { aboutMeHTML, askAboutMe, askOnJoin, limitLikes } = await import("../scripts/about-me.mjs");
 const { getProfile } = await import("../scripts/profile.mjs");
 
