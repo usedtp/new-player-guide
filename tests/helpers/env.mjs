@@ -67,9 +67,23 @@ export function setup(o = {}) {
     globalThis.document = {
       body: { appendChild: el => { byId.set(el.id, el); return el; } },
       getElementById: id => byId.get(id) ?? null,
+      querySelector: () => null,
+      querySelectorAll: () => [],
       createElement: make
     };
     return globalThis.document;
+  };
+  /**
+   * Run fn in the GM's own browser: game.user is gm1 and the page is a separate one, so hooks that fire while fn runs
+   * act on the GM's page, not the player's. The kit fires hooks only where the change was made, so a test then
+   * fires the same hook as the player's browser receives it (env.fire("updateCombat", ...)).
+   */
+  env.onGM = async fn => {
+    const page = globalThis.document;
+    const me = globalThis.game.user.id;
+    env.page();
+    env.setUser("gm1");
+    try { return await fn(); } finally { await env.settle(); env.setUser(me); globalThis.document = page; }
   };
   env.click = (el, target) => { for (const fn of el.listeners) fn({ target }); };
   return env;

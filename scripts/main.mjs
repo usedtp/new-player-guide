@@ -6,6 +6,7 @@ import { askAboutMe, askOnJoin } from "./about-me.mjs";
 import { answerRows, answersAppClass } from "./answers.mjs";
 import { getProfile, hintStyle } from "./profile.mjs";
 import { removeDock, renderDock } from "./dock.mjs";
+import { currentScene, getPick, pickScene } from "./scene.mjs";
 import { suite } from "./selftest.mjs";
 
 /** The settings menu entry for players: opens the About me window. Foundry calls render() on a new instance. */
@@ -38,7 +39,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => log().guard("ready", async () => {
   log().info("ready", { gm: game.user.isGM });
   game.modules.get(MODULE_ID).api = {
-    askAboutMe, getProfile, hintStyle, answerRows,
+    askAboutMe, getProfile, hintStyle, answerRows, pickScene, getPick, currentScene,
     showDock: options => renderDock(options), removeDock
   };
   try {
@@ -54,3 +55,8 @@ Hooks.on("updateUser", (user, changes) => {
   const app = foundry.applications.instances?.get?.("npg-player-answers");
   if (app?.rendered) log().guard("answers refresh", () => app.render());
 });
+
+// Combat starts, ends or changes who is in it: the scene button follows (Fighting while the player's token is in a
+// started combat, their own pick otherwise). Every client redraws its own dock; nothing is written.
+const redraw = () => log().guard("dock redraw", () => { if (globalThis.document?.getElementById?.("npg-dock")) renderDock(); });
+for (const hook of ["createCombat", "updateCombat", "deleteCombat", "createCombatant", "deleteCombatant"]) Hooks.on(hook, redraw);
