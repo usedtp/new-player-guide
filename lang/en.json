@@ -304,6 +304,23 @@
       "buttonHint": "Good table habits: small things that make the game more fun for everyone.",
       "settingHint": "Shows you a private tip, once a session. Only you see it.",
       "cardLine": "Table tips: press Table habits."
+    },
+    "ai": {
+      "intro": "I'm playing Dungeons & Dragons (2024 rules). Help me decide what my character does next.",
+      "character": "My character",
+      "alignment": "Alignment",
+      "high": "Highest ability",
+      "low": "Lowest ability",
+      "backstory": "Backstory",
+      "scene": "What's happening now",
+      "goal": "My goal in this talk",
+      "dnd": "My D&D experience",
+      "foundry": "My Foundry VTT experience",
+      "likes": "What I enjoy most",
+      "ask": "Suggest 3 things my character might do, in character, using the 2024 rules. It's a story, not a win, so keep the ideas true to who my character is. For each, say which 2024 action it uses and which check the GM might ask for.",
+      "button": "Copy for my AI",
+      "line": "This copies a prompt for your own AI app. It goes only to the app you paste it into; this module sends nothing.",
+      "copied": "Copied. Paste it into your AI app."
     }
   }
 }

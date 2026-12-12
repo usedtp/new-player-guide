@@ -38,7 +38,7 @@ test("the self-test covers every acceptance criterion of stories 1, 2 and 3 and 
   const t = fakeKit();
   await suite(t);
   for (const fn of t.restore.reverse()) await fn();
-  assert.deepEqual([...new Set(t.steps.map(s => s.feature))], ["about-me", "scene", "ideas", "story-card", "build-on", "switch-off", "habits"]);
+  assert.deepEqual([...new Set(t.steps.map(s => s.feature))], ["about-me", "scene", "ideas", "story-card", "build-on", "switch-off", "habits", "copy-ai"]);
   assert.equal(t.steps.filter(s => s.feature === "about-me").length, 6);
   assert.equal(t.steps.filter(s => s.feature === "scene").length, 4);
   assert.equal(t.steps.filter(s => s.feature === "ideas").length, 10);
@@ -46,6 +46,7 @@ test("the self-test covers every acceptance criterion of stories 1, 2 and 3 and 
   assert.equal(t.steps.filter(s => s.feature === "build-on").length, 5);
   assert.equal(t.steps.filter(s => s.feature === "switch-off").length, 3);
   assert.equal(t.steps.filter(s => s.feature === "habits").length, 3);
+  assert.equal(t.steps.filter(s => s.feature === "copy-ai").length, 2);
   assert.deepEqual(t.steps.filter(s => s.feature === "habits" && !/Table habits button/.test(s.name) && !s.pass).map(s => `${s.name}: ${s.error}`), [], "habit rules pass on the mock");
   assert.deepEqual(t.steps.filter(s => s.feature === "story-card" && !s.pass).map(s => `${s.name}: ${s.error}`), [], "story card steps pass on the mock");
   assert.equal(game.messages.contents.filter(m => m.flags?.[MODULE]?.storyCard).length, 0, "the test card is deleted");
@@ -95,7 +96,9 @@ test("the ideas part passes end to end on the mock: panel per scene, the test ch
     querySelectorAll: sel => (sel.includes("li") ? items().filter(i => i.kind === (sel.includes("npg-how") || sel.includes("data-step") ? "step" : "idea"))
         .filter(i => !/data-step="(\w+)"/.test(sel) || i.dataset.step === /data-step="(\w+)"/.exec(sel)[1])
       : sel === ".npg-build-on" ? [...html.matchAll(/class="npg-build-on"/g)] : []),
-    querySelector: sel => (sel.includes("li") ? panel.querySelectorAll(sel)[0] : sel.includes("flight-plan") ? (/data-npg="flight-plan"/.test(html) ? {} : null) : null)
+    querySelector: sel => (sel.includes("li") ? panel.querySelectorAll(sel)[0] : sel.includes("flight-plan") ? (/data-npg="flight-plan"/.test(html) ? {} : null)
+      : sel.includes("copy-ai") ? (/data-npg="copy-ai"/.test(html) ? {} : null)
+      : sel === ".npg-ai-note" ? { textContent: plain(/class="npg-ai-note">(.*?)<\/p>/.exec(html)?.[1] ?? "") } : null)
   };
   // KIT-GAP: the kit's ApplicationV2 draws nothing; here a render keeps the panel's HTML and registers the window.
   const render = App.prototype.render;
@@ -104,12 +107,13 @@ test("the ideas part passes end to end on the mock: panel per scene, the test ch
   const getById = document.getElementById;
   document.getElementById = id => (id === IDEAS_ID ? (html ? panel : null) : getById(id));
   const t = fakeKit();
-  const { pickIdea } = await import("../scripts/ideas.mjs");
+  const { pickIdea, onPanelClick } = await import("../scripts/ideas.mjs");
   t.press = async sel => {
     const idea = /data-npg-idea="(\w+)"/.exec(sel)?.[1];
     if (idea) return pickIdea(idea);
     if (/data-npg="back"/.test(sel)) return pickIdea(null);
     if (/data-npg="ideas"/.test(sel)) return openIdeas();
+    if (/data-npg="copy-ai"/.test(sel)) return onPanelClick({ closest: c => (c === "[data-npg]" ? { dataset: { npg: "copy-ai" } } : null) });
     throw new Error(`no page to press ${sel}`);
   };
   // dnd5e's rolls, as the messages they post (type "skill" for a skill check, as dnd5e 6 does for its roll types).
@@ -127,6 +131,7 @@ test("the ideas part passes end to end on the mock: panel per scene, the test ch
   const ideas = t.steps.filter(s => s.feature === "ideas");
   assert.deepEqual(t.steps.filter(s => s.feature === "build-on" && !s.pass).map(s => `${s.name}: ${s.error}`), [], "build-on passes with a panel and dnd5e's rolls");
   assert.deepEqual(t.steps.filter(s => s.feature === "switch-off" && !/About me has the switch|Turn off button/.test(s.name) && !s.pass).map(s => s.error), [], "the open panel follows raised answers");
+  assert.deepEqual(t.steps.filter(s => s.feature === "copy-ai" && !s.pass).map(s => `${s.name}: ${s.error}`), [], "Copy for my AI passes with a panel");
   assert.equal(ideas.length, 10);
   assert.deepEqual(ideas.filter(s => !s.pass).map(s => `${s.name}: ${s.error}`), []);
 });

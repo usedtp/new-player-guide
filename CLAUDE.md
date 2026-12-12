@@ -4,7 +4,7 @@ Foundry VTT v14 module for dnd5e 6.x: helps new players decide what their charac
 
 ## Files
 - `rules-data.mjs` every rule list the module uses, with its 2024 rulebook source. `profile.mjs` a player's answers (pure rules plus the user flag).
-- `about-me.mjs` the About me window; `answers.mjs` the GM's read-only answers window; `scene.mjs` the scene pick and combat switch; `ideas.mjs` the What could I do? panel (story 3); `dock.mjs` the player's on-screen buttons.
+- `about-me.mjs` the About me window; `answers.mjs` the GM's read-only answers window; `scene.mjs` the scene pick and combat switch; `ideas.mjs` the What could I do? panel (story 3); `ai-prompt.mjs` the Copy for my AI prompt (story 6); `dock.mjs` the player's on-screen buttons.
 - `main.mjs` hooks and wiring only; `selftest.mjs` the live self-test; `diag.mjs` the logger template (change only MODULE_ID and TITLE); `id.mjs` the module id.
 
 ## Tests

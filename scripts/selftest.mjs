@@ -138,6 +138,7 @@ export async function suite(t) {
   await t.feature("build-on", () => buildOnFeature(t, user));
   await t.feature("switch-off", () => switchFeature(t, user));
   await t.feature("habits", () => habitsFeature(t));
+  await t.feature("copy-ai", () => copyFeature(t, user));
 }
 
 /** Story 3: the ideas panel, written from a test character's sheet, for each scene. */
@@ -513,6 +514,44 @@ async function habitsFeature(t) {
 
   await t.step("the first-session card points to Table habits for the habits the module cannot see", async () => {
     t.ok(/Table habits/.test(storyCardHTML()), "the card line");
+  });
+}
+
+/** Story 6: "Copy for my AI". The clipboard and fetch are watched for the press only, then put back. */
+async function copyFeature(t, user) {
+  const panel = () => globalThis.document.getElementById(IDEAS_ID);
+  const press = async () => {
+    const copied = [];
+    let sent = 0;
+    const clip = game.clipboard.copyPlainText;
+    const fetchWas = globalThis.fetch;
+    game.clipboard.copyPlainText = async text => { copied.push(String(text)); };
+    globalThis.fetch = async (...a) => { sent += 1; return fetchWas(...a); };
+    try {
+      await t.press(`#${IDEAS_ID} [data-npg="copy-ai"]`, { label: "Copy for my AI" });
+      await t.until(() => copied.length, "the prompt on the clipboard");
+    } finally { game.clipboard.copyPlainText = clip; globalThis.fetch = fetchWas; }
+    return { text: copied[0], sent };
+  };
+
+  await t.step("Copy for my AI copies a prompt with the character, the scene, the goal, the answers and the ask", async () => {
+    await setGuide(user, true);
+    const actor = await t.actor({ name: "Test Sage", type: "character", system: { details: { alignment: "Neutral Good" } } });
+    const profile = { dnd: "new", foundry: "some", likes: ["storytelling"] };
+    await openIdeas({ actor, scene: { type: "talking", goal: "Test goal: learn the password" }, profile });
+    await t.until(() => panel()?.querySelector('[data-npg="copy-ai"]'), "the Copy for my AI button");
+    const { text } = await press();
+    const L = k => game.i18n.localize(`NPG.${k}`);
+    for (const part of ["Test Sage", "Neutral Good", L("scene.talking.name"), "Test goal: learn the password", L("exp.new"), L("exp.some"), L("kind.storytelling.name"), "Suggest 3 things my character might do, in character, using the 2024 rules"]) {
+      t.ok(text.includes(part), `the prompt has "${part}"`);
+    }
+  });
+
+  await t.step("one line says the text goes only to the AI app it is pasted into; pressing the button sends nothing", async () => {
+    t.ok(/goes only to the app you paste it into/.test(panel()?.querySelector(".npg-ai-note")?.textContent ?? ""), "the one line");
+    const { sent } = await press();
+    t.equal(sent, 0, "no network request");
+    await foundry.applications.instances?.get?.(IDEAS_ID)?.close?.();
   });
 }
 

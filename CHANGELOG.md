@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.0
+- New "Copy for my AI" button in the What could I do? panel (story 6). It copies a ready prompt for the player's own AI app: their character (name, background, species, class, alignment, highest and lowest ability, backstory), the scene, their talking goal if any, their D&D and Foundry experience and what they enjoy, and the ask "Suggest 3 things my character might do, in character, using the 2024 rules".
+- One line under the button says the text goes only to the AI app they paste it into. The module sends nothing anywhere.
+- Live self-test: new "copy-ai" part with 2 steps (37 steps in all).
+
 ## 0.11.1
 - Self-test fix, no change to what players see. In the live run on 0.10.0, the About me switch step could find the window that had just been saved (still on screen while it closed) instead of the new one, so it unticked the old box and saved the new window still ticked. The guide stayed off, which then failed the next two steps (hints shrinking in the ideas panel, and the Table habits button, which hides while the guide is off). The step now presses Save in the window it ticked and waits for each window to close; the two later steps turn the guide on first, so one failure can't knock them over.
 - Live self-test: 35 steps.

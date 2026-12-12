@@ -10,7 +10,7 @@ Design by Mick Kitor, 2026-12-12. Same framework as the other usedtp modules (us
 | 3. What could my character do? | Built, 0.3.0 |
 | 4. How do I do it? | Built, 0.4.0 |
 | 5. It's a story, not a win | Built, 0.5.0 |
-| 6. Copy for my AI | Not started |
+| 6. Copy for my AI | Built 0.12.0 |
 | 7. Fade and switch off | Built, 0.7.0 |
 | 8. Use my own AI (optional) | Not started |
 | 9. Yes, and | Built, 0.6.0 |

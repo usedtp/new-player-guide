@@ -7,6 +7,7 @@ import { ABILITIES, BACKSTORY_QUOTE_MAX, IDEAS, PERSONALITY_WORDS, SKILL_ABILITY
 import { getProfile } from "./profile.mjs";
 import { currentScene } from "./scene.mjs";
 import { buildOnHTML, getBuildOn } from "./build-on.mjs";
+import { aiPrompt, copyForAI, copyHTML } from "./ai-prompt.mjs";
 
 export const IDEAS_ID = "npg-ideas";
 const L = key => game.i18n.localize(`NPG.${key}`);
@@ -136,7 +137,7 @@ export function ideasHTML(scene, s, { picked = null, profile = null, buildOn = n
   const chosen = list.find(i => i.key === picked);
   if (chosen) return [...parts, howHTML(chosen, profile)].join("");
   const items = list.map(i => `<li data-idea="${i.key}"><button type="button" class="npg-idea" data-npg-idea="${i.key}">${esc(i.text)}</button></li>`).join("");
-  parts.push(`<ol class="npg-idea-list">${items}</ol>`, `<p class="npg-backstory">${esc(backstoryLine(s))}</p>`);
+  parts.push(`<ol class="npg-idea-list">${items}</ol>`, `<p class="npg-backstory">${esc(backstoryLine(s))}</p>`, copyHTML());
   return parts.join("");
 }
 
@@ -189,7 +190,13 @@ export function onPanelClick(target) {
   const what = target?.closest?.("[data-npg]")?.dataset?.npg;
   if (what === "back") return log().guard("ideas back", () => pickIdea(null));
   if (what === "flight-plan") return log().guard("show flight plan", showFlightPlan);
+  if (what === "copy-ai") return log().guard("copy for my AI", () => copyForAI(panelPrompt()));
   return null;
+}
+
+/** The prompt for what the panel shows now. */
+export function panelPrompt() {
+  return aiPrompt(summarize(shown.actor ?? pickCharacter(game.user)), shown.scene ?? currentScene(game.user), shown.profile ?? getProfile(game.user));
 }
 
 const openApp = () => foundry.applications.instances?.get?.(IDEAS_ID);
