@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.0
+- Use my own AI (story 8, optional). Off for every player until they turn it on in the module settings. Each player picks a provider: Anthropic (Claude), OpenAI (ChatGPT), Google (Gemini), or any service that speaks the OpenAI format at an address they type (OpenRouter, or AI on their own computer such as Ollama or LM Studio).
+- Once on, the What could I do? panel has an "Ask my AI" button. It sends the same prompt as Copy for my AI and shows the answer in the panel, with a line saying which provider answered.
+- The key and every other setting are kept in that player's own browser only: never a world setting, never sent to the GM or other players, never logged. The setup says each request goes to that provider and is billed to the player's own account.
+- A wrong key, a refusal, a network failure or a missing setup shows one plain sentence; Copy for my AI still works, and the failure goes to usedtp Logger without the key.
+- Browser calls checked from the build: Anthropic and Google allow them. OpenAI could not be reached from the build, so it is not yet checked.
+- Live self-test: new "my-ai" part with 3 steps, using a fake provider and no real key (40 steps in all).
+- All 10 stories of the design are now built.
+
 ## 0.12.0
 - New "Copy for my AI" button in the What could I do? panel (story 6). It copies a ready prompt for the player's own AI app: their character (name, background, species, class, alignment, highest and lowest ability, backstory), the scene, their talking goal if any, their D&D and Foundry experience and what they enjoy, and the ask "Suggest 3 things my character might do, in character, using the 2024 rules".
 - One line under the button says the text goes only to the AI app they paste it into. The module sends nothing anywhere.

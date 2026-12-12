@@ -10,13 +10,13 @@ Design by Mick Kitor, 2026-12-12. Same framework as the other usedtp modules (us
 | 3. What could my character do? | Built, 0.3.0 |
 | 4. How do I do it? | Built, 0.4.0 |
 | 5. It's a story, not a win | Built, 0.5.0 |
-| 6. Copy for my AI | Built 0.12.0 |
+| 6. Copy for my AI | Built, 0.12.0 |
 | 7. Fade and switch off | Built, 0.7.0 |
-| 8. Use my own AI (optional) | Not started |
+| 8. Use my own AI (optional) | Built, 0.13.0: Anthropic, OpenAI, Google and any OpenAI-format service. Browser calls checked for Anthropic and Google; OpenAI not checked (unreachable from the build) |
 | 9. Yes, and | Built, 0.6.0 |
-| 10. Coach away from bad habits | Built 0.8.0 to 0.11.0: page, first-session card line, private tips for all 7 habits the module can see (hidden dice, spotlight, 0 Hit Points, attacks while a friendly token is targeted, 3 Perception or Investigation checks in a row, idle while others act 8 times, over 60 feet from the group for 2 minutes) |
+| 10. Coach away from bad habits | Built, 0.8.0 to 0.11.0: page, first-session card line, private tips for all 7 habits the module can see (hidden dice, spotlight, 0 Hit Points, attacks while a friendly token is targeted, 3 Perception or Investigation checks in a row, idle while others act 8 times, over 60 feet from the group for 2 minutes) |
 
-Suggested build order for the rest: 4, 5, 9, 10, 7, 6, 8.
+All 10 stories are built.
 
 ## Epic brief
 - **Problem at the table:** new players freeze at the moment the PHB calls "the players describe what their characters do". They don't know what their character would do, which rule covers it, or which Foundry button does it. Many also think the goal is to win.

@@ -23,6 +23,7 @@ import { PROFILE_FLAG, getProfile, hintStyle, shouldAsk } from "./profile.mjs";
 import { DOCK_ID, removeDock, renderDock } from "./dock.mjs";
 import { PLAY_KINDS, SCENES } from "./rules-data.mjs";
 import { IDEAS_ID, openIdeas, pickIdea } from "./ideas.mjs";
+import { AI_SETTINGS } from "./my-ai.mjs";
 import { OFF_FLAG, guideOn, setGuide } from "./switch.mjs";
 import { HABITS_CLASS, NUDGES, attackOnFriend, droppedToZero, habitIn, idleRun, nearestFeet, searchRun, tipAllowed } from "./habits.mjs";
 import { HABITS, SPOTLIGHT_RUN } from "./rules-data.mjs";
@@ -139,6 +140,7 @@ export async function suite(t) {
   await t.feature("switch-off", () => switchFeature(t, user));
   await t.feature("habits", () => habitsFeature(t));
   await t.feature("copy-ai", () => copyFeature(t, user));
+  await t.feature("my-ai", () => myAIFeature(t, user));
 }
 
 /** Story 3: the ideas panel, written from a test character's sheet, for each scene. */
@@ -552,6 +554,61 @@ async function copyFeature(t, user) {
     const { sent } = await press();
     t.equal(sent, 0, "no network request");
     await foundry.applications.instances?.get?.(IDEAS_ID)?.close?.();
+  });
+}
+
+/** Story 8: "Use my own AI", with a fake provider: no real key, no real request. Settings and fetch are put back. */
+async function myAIFeature(t, user) {
+  const panel = () => globalThis.document.getElementById(IDEAS_ID);
+  const KEY = "selftest-fake-key";
+
+  await t.step("Use my own AI is off until the player turns it on, and every setting stays in that player's browser", async () => {
+    for (const key of AI_SETTINGS) {
+      const s = game.settings.settings.get(`${MODULE_ID}.${key}`);
+      t.ok(s?.scope === "client", `${key} is kept in the player's own browser, never a world setting`);
+    }
+    t.equal(game.settings.settings.get(`${MODULE_ID}.ai-on`)?.default, false, "off by default");
+    t.ok(/billed to your own account/.test(game.i18n.localize("NPG.myai.ai-on.hint")), "the setup says who pays");
+  });
+
+  const withFake = async (reply, fn) => {
+    const before = Object.fromEntries(AI_SETTINGS.map(k => [k, game.settings.get(MODULE_ID, k)]));
+    const fetchWas = globalThis.fetch;
+    const sent = [];
+    globalThis.fetch = async (url, init) => { sent.push({ url, init }); return reply; };
+    try {
+      for (const [k, v] of Object.entries({ "ai-on": true, "ai-provider": "compatible", "ai-key": KEY, "ai-model": "selftest-model", "ai-url": "http://selftest.invalid/v1" })) await game.settings.set(MODULE_ID, k, v);
+      return await fn(sent);
+    } finally {
+      globalThis.fetch = fetchWas;
+      for (const [k, v] of Object.entries(before)) await game.settings.set(MODULE_ID, k, v);
+      await foundry.applications.instances?.get?.(IDEAS_ID)?.close?.();
+    }
+  };
+  const open = async () => {
+    await setGuide(user, true);
+    const actor = await t.actor({ name: "Test Sage", type: "character" });
+    await openIdeas({ actor, scene: { type: "exploring", goal: "" }, ai: true });
+    await t.press(`#${IDEAS_ID} [data-npg="ask-ai"]`, { label: "Ask my AI" });
+  };
+
+  await t.step("Ask my AI sends the Copy for my AI prompt and shows the answer with which provider gave it", async () => {
+    const reply = { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: "Selftest answer: study the runes." } }] }) };
+    await withFake(reply, async sent => {
+      await open();
+      await t.until(() => /Selftest answer/.test(panel()?.textContent ?? ""), "the answer in the panel");
+      t.ok(/Answer from/.test(panel().textContent), "a line says which provider answered");
+      t.equal(sent.length, 1, "one request");
+      t.ok(JSON.parse(sent[0].init.body).messages[0].content.includes("Suggest 3 things my character might do"), "the same prompt as Copy for my AI");
+    });
+  });
+
+  await t.step("a refused key: one plain sentence, and Copy for my AI still works", async () => {
+    await withFake({ ok: false, status: 401, json: async () => ({}) }, async () => {
+      await open();
+      await t.until(() => panel()?.querySelector(".npg-ai-error"), "one plain sentence");
+      t.ok(panel().querySelector('[data-npg="copy-ai"]'), "Copy for my AI is still there");
+    });
   });
 }
 
