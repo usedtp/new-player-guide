@@ -1,5 +1,6 @@
 {
   "scripts/about-me.mjs": 96,
+  "scripts/ai-prompt.mjs": 100,
   "scripts/answers.mjs": 100,
   "scripts/build-on.mjs": 100,
   "scripts/diag.mjs": 72,
@@ -11,7 +12,7 @@
   "scripts/profile.mjs": 100,
   "scripts/rules-data.mjs": 100,
   "scripts/scene.mjs": 100,
-  "scripts/selftest.mjs": 86,
+  "scripts/selftest.mjs": 87,
   "scripts/story-card.mjs": 100,
   "scripts/switch.mjs": 100
 }
